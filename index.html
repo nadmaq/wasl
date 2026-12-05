@@ -43,9 +43,9 @@ img{display:block}
 select.sort{border:1px solid var(--bd);background:#fff;border-radius:10px;padding:7px 8px;font-size:13px;font-weight:700}
 .list{padding:8px 12px}
 .rc{display:block;background:var(--card);border-radius:var(--r);overflow:hidden;margin-bottom:14px;box-shadow:var(--sh);color:inherit;text-decoration:none}
-.rc .cv{height:132px;background:linear-gradient(135deg,#c8ece6,#eef8f6);position:relative}
+.rc .cv{aspect-ratio:5/2;background:linear-gradient(135deg,#c8ece6,#eef8f6);position:relative}
 .rc .cv img{width:100%;height:100%;object-fit:cover}
-.rc .lg{position:absolute;bottom:-22px;inset-inline-start:14px;width:58px;height:58px;border-radius:14px;border:3px solid #fff;background:#fff;object-fit:cover;box-shadow:var(--sh)}
+.rc .lg{position:absolute;z-index:1;bottom:-22px;inset-inline-start:14px;width:58px;height:58px;border-radius:14px;border:3px solid #fff;background:#fff;object-fit:cover;box-shadow:var(--sh)}
 .badge{position:absolute;top:10px;inset-inline-start:10px;background:var(--gr);color:#fff;font-size:11.5px;font-weight:800;border-radius:8px;padding:4px 8px}
 .rc .bd{padding:28px 14px 12px}
 .rc h3{margin:0 0 3px;font-size:16.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -69,7 +69,7 @@ select.sort{border:1px solid var(--bd);background:#fff;border-radius:10px;paddin
 .ib{width:38px;height:38px;border-radius:12px;background:var(--bg);display:grid;place-items:center;font-size:18px;flex:none}
 [dir=ltr] .flip{transform:scaleX(-1)}
 /* restaurant */
-.hero{height:200px;position:relative;background:linear-gradient(135deg,#5ccfbf,#0e9384)}
+.hero{aspect-ratio:5/2;max-height:260px;width:100%;position:relative;background:linear-gradient(135deg,#5ccfbf,#0e9384)}
 .hero img.h{width:100%;height:100%;object-fit:cover}
 .hero .bk{position:absolute;top:12px;inset-inline-start:12px;background:#fff;box-shadow:var(--sh)}
 .hero .sh2{position:absolute;top:12px;inset-inline-end:12px;background:#fff;box-shadow:var(--sh)}
@@ -103,7 +103,7 @@ select.sort{border:1px solid var(--bd);background:#fff;border-radius:10px;paddin
 .it .im{background:var(--ol);border-radius:12px}
 .it .im:not(:has(img,.ph0))::before,.ci:not(:has(img,.ph0)) .tx::before{content:""}
 .it .im:not(:has(img,.ph0))::after{content:"🍽️";position:absolute;inset:0;display:grid;place-items:center;font-size:34px;pointer-events:none}
-.it .im img{width:100%;height:100%;object-fit:cover;border-radius:12px;background:#f2f2f2}
+.it .im img{width:100%;height:100%;object-fit:cover;border-radius:12px;background:#fff}
 .it .ph0{width:100%;height:100%;border-radius:12px;background:var(--ol);display:grid;place-items:center;font-size:34px}
 .add{z-index:2;position:absolute;bottom:-6px;inset-inline-end:-6px;width:34px;height:34px;border-radius:11px;background:#fff;color:var(--o);font-size:22px;font-weight:900;box-shadow:0 2px 8px rgba(0,0,0,.15);display:grid;place-items:center}
 .add.q{background:var(--o);color:#fff;font-size:15px}
@@ -115,7 +115,7 @@ select.sort{border:1px solid var(--bd);background:#fff;border-radius:10px;paddin
 .ov.on{display:flex}
 .sheet{background:#fff;width:100%;max-width:560px;border-radius:22px 22px 0 0;max-height:90vh;overflow:auto;animation:up .22s ease-out;padding-bottom:env(safe-area-inset-bottom)}
 @keyframes up{from{transform:translateY(40px);opacity:.4}}
-.sheet .simg{width:100%;height:240px;object-fit:cover;background:#f2f2f2}
+.sheet .simg{width:100%;height:auto;aspect-ratio:1/1;max-height:min(56vh,420px);object-fit:contain;background:#fff;border-bottom:1px solid var(--bd)}
 .sheet .sb{padding:16px}
 .sheet h2{margin:0 0 6px;font-size:19px}
 .sheet .ds{color:var(--mut);font-size:13.5px;line-height:1.7;white-space:pre-line}
@@ -277,6 +277,9 @@ function hash(n){n=(n^61)^(n>>>16);n=n+(n<<3);n=n^(n>>>4);n=Math.imul(n,0x27d4eb
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 function toast(m){const e=$('#toast');e.textContent=m;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),1800)}
 const imgErr=`onerror="this.remove()"`;
+// images: request a size matched to how big they show (x2.5 for sharp screens); fall back to the original URL if resizing fails
+const IMG=(u,w)=>u?u.split('?')[0]+'?width='+w:'';
+const img=(u,w,attrs='')=>u?`<img ${attrs} src="${esc(IMG(u,w))}" data-o="${esc(u)}" decoding="async" alt="" onerror="if(this.dataset.o&&this.src!==this.dataset.o){this.src=this.dataset.o}else{this.remove()}">`:'';
 /* ================= prepare data ================= */
 const BY={};
 const CUIS=new Map(), AREAS=new Map();
@@ -389,9 +392,9 @@ function applyFilters(){
 function card(r){
   const free=r._fee===0;
   return `<a class="rc" href="#/r/${r.b}">
-   <div class="cv">${r._cover?`<img loading="lazy" src="${esc(r._cover)}" alt="" ${imgErr}>`:''}
+   <div class="cv">${img(r._cover,900,'loading="lazy"')}
     ${free?`<span class="badge">${t('free')}</span>`:''}
-    <img class="lg" loading="lazy" src="${esc(r.logo)}" alt="" ${imgErr}></div>
+    ${img(r.logo,160,'class="lg" loading="lazy"')}</div>
    <div class="bd"><h3>${esc(r.n)}</h3><div class="cu">${esc(r._cs.map(cuL).join(' · '))}</div>
     <div class="mt"><span class="st">${r._rate?`★ ${r._rate.toFixed(1)}`:`★ ${t('new')}`}${r._rev?` <small style="color:#71717a;font-weight:500">(${r._rev>=1000?Math.round(r._rev/100)/10+'k':r._rev})</small>`:''}</span>
      <span>🕒 ${t('minutes')(r._time)}</span>
@@ -437,10 +440,10 @@ function renderRest(b){
   curRest=r;
   const free=r._fee===0;
   v.innerHTML=`
-  <div class="hero">${r._cover?`<img class="h" src="${esc(r._cover)}" alt="" ${imgErr}>`:''}
+  <div class="hero">${img(r._cover,1200,'class="h"')}
    <button class="ib bk" onclick="goBack()"><span class="flip">➜</span></button>
    <button class="ib sh2" id="shareBtn">🔗</button></div>
-  <div class="rinfo"><div class="row"><img class="lg" src="${esc(r.logo)}" alt="" ${imgErr}>
+  <div class="rinfo"><div class="row">${img(r.logo,200,'class="lg"')}
    <div style="min-width:0"><h1>${esc(r.n)}</h1><div class="cu">${esc(r._cs.map(cuL).join(' · '))}</div></div></div>
    <div class="stats">
     <div><b>${r._rate?'★ '+r._rate.toFixed(1):t('new')}</b>${r._rev?`${r._rev}+ ${lang==='ar'?'تقييم':'ratings'}`:t('rating')}</div>
@@ -463,7 +466,7 @@ function itemHTML(r,si,ii,it){
   const k=si+'.'+ii,q=itemQty(k),off=it.old&&num(it.old)>num(it.p)?Math.round((1-num(it.p)/num(it.old))*100):0;
   return `<div class="it" data-k="${k}"><div class="tx"><div class="nm">${esc(it.n)}</div>${it.d?`<div class="ds">${esc(it.d)}</div>`:''}
    <div class="pr">${money(it.p)}${off?`<s>${money(it.old)}</s><span class="off">-${off}%</span>`:''}</div></div>
-   <div class="im">${it.img?`<img loading="lazy" src="${esc(it.img)}" alt="" ${imgErr}>`:`<div class="ph0">🍽️</div>`}
+   <div class="im">${it.img?img(it.img,280,'loading="lazy"'):`<div class="ph0">🍽️</div>`}
    <button class="add ${q?'q':''}" data-add="${k}">${q||'+'}</button></div></div>`;
 }
 function drawMenu(q){
@@ -491,7 +494,7 @@ function setupSpy(){
 function openItem(r,k,it){
   let q=1,note='';
   $('#sheet').innerHTML=`<button class="ib x" onclick="closeSheet()">✕</button>
-   ${it.img?`<img class="simg" src="${esc(it.img)}" alt="" ${imgErr}>`:'<div class="grab"></div>'}
+   ${it.img?img(it.img,900,'class="simg"'):'<div class="grab"></div>'}
    <div class="sb"><h2>${esc(it.n)}</h2>${it.d?`<div class="ds">${esc(it.d)}</div>`:''}
    <div style="margin-top:10px;font-weight:900;font-size:17px">${money(it.p)} ${it.old&&num(it.old)>num(it.p)?`<s style="color:#a1a1aa;font-weight:500;font-size:13px">${money(it.old)}</s>`:''}</div>
    <label class="lb">${t('note')}</label><textarea id="inote" rows="2" placeholder="${esc(t('notePh'))}"></textarea>
@@ -531,9 +534,9 @@ function renderCart(){
     v.innerHTML=`<div class="ph"><h1>${t('cart')}</h1></div><div class="empty"><div>🛒</div><b>${t('emptyCart')}</b><p>${t('emptyCartS')}</p><a class="btn" href="#/" style="max-width:260px;margin:auto">${t('browse')}</a></div>`;return}
   const r=BY[cart.b];const sub=cartSub(),fee=r._fee,tot=sub+fee+SERVICE;
   v.innerHTML=`<div class="ph"><button class="ib" onclick="goBack()"><span class="flip">➜</span></button><h1>${t('cart')}</h1></div>
-  <div class="box"><a class="rh" href="#/r/${r.b}" style="color:inherit;text-decoration:none"><img src="${esc(r.logo)}" ${imgErr}><div><b>${esc(r.n)}</b><small>${esc(arL(r._a))}</small></div></a>
+  <div class="box"><a class="rh" href="#/r/${r.b}" style="color:inherit;text-decoration:none">${img(r.logo,140)}<div><b>${esc(r.n)}</b><small>${esc(arL(r._a))}</small></div></a>
    <div class="eta">🛵<div>${t('estDel')}<br><b>${t('minutes')(r._time)} – ${t('minutes')(r._time+10)}</b></div></div></div>
-  <div class="box" id="cits">${cart.items.map((i,x)=>`<div class="ci">${i.img?`<img src="${esc(i.img)}" ${imgErr}>`:`<div class="ph0">🍽️</div>`}
+  <div class="box" id="cits">${cart.items.map((i,x)=>`<div class="ci">${i.img?img(i.img,160):`<div class="ph0">🍽️</div>`}
     <div class="tx"><div class="nm">${esc(i.n)}</div>${i.note?`<div class="nt">📝 ${esc(i.note)}</div>`:''}<div class="pr">${money(i.p*i.q)}</div></div>
     <div class="step"><button data-x="${x}" data-d="-1">${i.q===1?'🗑':'−'}</button><span>${i.q}</span><button data-x="${x}" data-d="1">+</button></div></div>`).join('')}
    <a href="#/r/${r.b}" style="display:block;color:var(--o);font-weight:800;margin-top:10px;text-decoration:none">${t('addMore')}</a></div>
@@ -574,7 +577,7 @@ function renderOrders(){
   const v=$('#v-orders');
   if(!orders.length){v.innerHTML=`<div class="ph"><h1>${t('orders')}</h1></div><div class="empty"><div>🧾</div><b>${t('noOrders')}</b><p>${t('noOrdersS')}</p><a class="btn" href="#/" style="max-width:260px;margin:auto">${t('browse')}</a></div>`;return}
   v.innerHTML=`<div class="ph"><h1>${t('orders')}</h1></div>`+orders.map(o=>{const r=BY[o.b]||{n:'',logo:''};const s=stage(o);
-   return `<div class="oc"><div class="top2"><img src="${esc(r.logo)}" ${imgErr}><div style="flex:1;min-width:0"><b>${esc(r.n)}</b><div style="font-size:12px;color:var(--mut)">#${o.id} · ${dateS(o.at)}</div></div>${statusPill(o)}</div>
+   return `<div class="oc"><div class="top2">${img(r.logo,140)}<div style="flex:1;min-width:0"><b>${esc(r.n)}</b><div style="font-size:12px;color:var(--mut)">#${o.id} · ${dateS(o.at)}</div></div>${statusPill(o)}</div>
     <div class="its">${o.items.map(i=>`${i.q}× ${esc(i.n)}`).join('، ')}</div>
     <div style="display:flex;justify-content:space-between;align-items:center"><b>${money(o.total)}</b><div class="act">
      ${s>=0&&s<4?`<a class="btn" href="#/track/${o.id}">${t('track')}</a>`:`<a class="btn gray" href="#/track/${o.id}">${t('details')}</a>`}
@@ -593,7 +596,7 @@ function renderTrack(id){
    <div class="map" id="tMap"></div>
    <div class="box" id="tDrv"></div>
    <div class="box"><ul class="tl" id="tTl"></ul></div>
-   <div class="box"><div class="rh" style="margin-bottom:10px"><img src="${esc(r.logo)}" ${imgErr}><div><b>${esc(r.n)}</b><small>${t('orderNo')} #${o.id} · ${t('payL')[o.pay]}</small></div></div>
+   <div class="box"><div class="rh" style="margin-bottom:10px">${img(r.logo,140)}<div><b>${esc(r.n)}</b><small>${t('orderNo')} #${o.id} · ${t('payL')[o.pay]}</small></div></div>
     ${o.items.map(i=>`<div style="display:flex;justify-content:space-between;font-size:13.5px;padding:4px 0"><span>${i.q}× ${esc(i.n)}</span><span>${money(i.p*i.q)}</span></div>`).join('')}
     <div class="sum" style="margin-top:8px;border-top:1px solid var(--bd);padding-top:6px"><div><span>${t('sub')}</span><span>${money(o.sub)}</span></div><div><span>${t('delFee')}</span><span>${o.fee?money(o.fee):t('free0')}</span></div><div><span>${t('service')}</span><span>${money(o.service)}</span></div><div class="tot"><span>${t('total')}</span><span>${money(o.total)}</span></div></div>
     <div style="font-size:12.5px;color:var(--mut);margin-top:8px">📍 ${esc(arL(o.area))} — ${esc(o.addr)}</div></div>
