@@ -164,6 +164,8 @@ label.lb{display:block;font-size:13px;font-weight:800;margin:14px 0 6px}
 /* track */
 .map{height:210px;margin:12px;border-radius:var(--r);overflow:hidden;background:#eef2e6;position:relative;box-shadow:var(--sh)}
 .map>svg{width:100%;height:100%}
+.og{margin-top:16px}.ogh{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}.ogh small{background:var(--ol);color:var(--od);border-radius:99px;padding:2px 9px;font-size:11px;font-weight:700}
+.oc2{display:flex;align-items:center;gap:10px;padding:11px 4px;border-bottom:1px solid var(--bd);cursor:pointer}.oc2 span{flex:1}.oc2 input{accent-color:var(--o);width:19px;height:19px;margin:0}
 .spin{width:28px;height:28px;border:3px solid var(--ol);border-top-color:var(--o);border-radius:50%;animation:sp 1s linear infinite;margin:0 auto 10px}@keyframes sp{to{transform:rotate(360deg)}}
 .leaflet-attribution-flag{display:none!important}
 .map.real{height:280px}
@@ -239,7 +241,7 @@ cancelQ:"متأكد بدك تلغي الطلب؟",driver:"السائق",call:"ا
 st:["تم استلام طلبك","المطعم يجهّز طلبك","السائق استلم الطلب","الطلب بالطريق إليك","تم التوصيل"],
 stS:["المطعم أكّد الطلب","طبخ وتغليف","السائق بالمطعم","قرّب يوصل","بالهنا والشفا"],
 payL:{cash:"كاش",card:"بطاقة"},share:"تم نسخ الرابط",copy:"انسخ",
-jod:"د.أ",free0:"مجاني",lang:"EN",placed:"تم إرسال طلبك 🎉",loading:"جاري التحميل…",netErr:"في مشكلة بالاتصال، جرّب كمان مرة",retry:"إعادة المحاولة",errItem:"في صنف بسلتك صار مش متوفر — احذفه وجرّب",errClosed:"المطعم مسكّر هسه",errLate:"ما بنقدر نلغي، الطلب صار مع السائق",unavail:"غير متوفر حالياً",orderNo:"رقم الطلب",
+jod:"د.أ",free0:"مجاني",lang:"EN",placed:"تم إرسال طلبك 🎉",loading:"جاري التحميل…",netErr:"في مشكلة بالاتصال، جرّب كمان مرة",retry:"إعادة المحاولة",errItem:"في صنف بسلتك صار مش متوفر — احذفه وجرّب",errClosed:"المطعم مسكّر هسه",errLate:"ما بنقدر نلغي، الطلب صار مع السائق",unavail:"غير متوفر حالياً",required:"إجباري",optional:"اختياري",pickOpt:"اختار الحجم أو الخيار أول",from:"من",closed:"مسكّر",rejected:"المطعم اعتذر عن الطلب",orderNo:"رقم الطلب",
 cats:"التصنيفات",offersSec:"عروض"},
 en:{onSel:"Price by size/weight",onSelNote:"This item is priced by size or weight, and the restaurant hasn't given us the price yet. It can't be ordered for now.",app:"Wasl",appSub:"Delivery",tag:"Delivery in Irbid",search:"Search restaurants, dishes or areas…",filter:"Filter",all:"All",restaurants:"Restaurants",count:n=>`${n} restaurants`,
 sortRec:"Recommended",sortRate:"Top rated",sortFee:"Lowest delivery fee",sortTime:"Fastest delivery",sortItems:"Biggest menu",sortName:"A–Z",
@@ -258,7 +260,7 @@ cancelQ:"Are you sure you want to cancel?",driver:"Driver",call:"Call",details:"
 st:["Order received","Restaurant is preparing","Driver picked up","On the way to you","Delivered"],
 stS:["Restaurant confirmed","Cooking & packing","Driver at restaurant","Almost there","Enjoy your meal"],
 payL:{cash:"Cash",card:"Card"},share:"Link copied",copy:"Copy",
-jod:"JOD",free0:"Free",lang:"عربي",placed:"Order placed 🎉",loading:"Loading…",netErr:"Connection problem, please try again",retry:"Retry",errItem:"An item in your cart is no longer available — remove it and try again",errClosed:"The restaurant is closed now",errLate:"Too late to cancel — the driver has the order",unavail:"Currently unavailable",orderNo:"Order no.",
+jod:"JOD",free0:"Free",lang:"عربي",placed:"Order placed 🎉",loading:"Loading…",netErr:"Connection problem, please try again",retry:"Retry",errItem:"An item in your cart is no longer available — remove it and try again",errClosed:"The restaurant is closed now",errLate:"Too late to cancel — the driver has the order",unavail:"Currently unavailable",required:"Required",optional:"Optional",pickOpt:"Choose a size/option first",from:"from",closed:"Closed",rejected:"The restaurant declined the order",orderNo:"Order no.",
 cats:"Cuisines",offersSec:"Offers"}};
 const CU_EN={"عربي":"Arabic","ساندويشات":"Sandwiches","الحلويات":"Desserts","المشروبات":"Beverages","شاورما":"Shawarma","سندويتشات سناك":"Snack sandwiches","معجنات":"Pastries","دجاج":"Chicken","الوجبات السريعة":"Fast food","برغر":"Burgers","بيتزا":"Pizza","مشاوي":"Grills","قهوة":"Coffee","دجاج مقلي":"Fried chicken","إفطار":"Breakfast","كافيه":"Cafe","عصائر":"Juices","حلويات عربية":"Arabic sweets","كيك":"Cakes","محلات خاصة":"Specialty stores","مخبوزات":"Bakery","فلافل":"Falafel","أميركي":"American","ملحمة":"Butcher","سلطة":"Salads","كعك و حلويات":"Cakes & sweets","مناقيش":"Manakish","باستا":"Pasta","زهور":"Flowers","آيس كريم":"Ice cream","معجنات وحلويات":"Pastries & sweets","كريبات":"Crepes","وافل":"Waffles","صحي":"Healthy","عالمي":"International","الشاي والقهوة":"Tea & coffee","أردنى":"Jordanian","خبز ومخبز":"Bread & bakery","ميلك شيك":"Milkshakes","دونر":"Doner","المكسرات والفواكه المجففة":"Nuts & dried fruit","مندي":"Mandi","شواء":"BBQ","مؤسسة خيرية":"Charity","فطائـر":"Pies","دونات":"Donuts","سوشي":"Sushi","مخبوزات و كعك":"Baked goods & cakes","سوريا":"Syrian","البان وأجبان":"Dairy & cheese","إيطالي":"Italian","اللحوم والأسماك الطازجة":"Fresh meat & fish","فول":"Foul","شوكولاتة":"Chocolate","مأكولات بحرية":"Seafood","فطائر":"Pies","شرق وسطي":"Middle Eastern","فواكة":"Fruits","برياني":"Biryani","آسيوي":"Asian","هوت دوغ":"Hot dogs","ياباني":"Japanese","الساندوتشات الملفوفة":"Wraps","أجنحة دجاج":"Chicken wings","لبناني":"Lebanese","كالزوني":"Calzone","تركي":"Turkish","مصري":"Egyptian","طاسات":"Bowls","معكرونة":"Pasta","شاي":"Tea","مستحضرات التجميل":"Beauty","كباب":"Kebab","صاج":"Saj","صيني":"Chinese","البقالة":"Grocery","مكسيكي":"Mexican","هندي":"Indian","بطاطا مخبوزة":"Baked potato","اكل الشارع":"Street food","كشري":"Koshari","سلايدر":"Sliders","يمني":"Yemeni","سعودي":"Saudi","أسماك والبطاطا":"Fish & chips","عضوي":"Organic","شاي فقاعة":"Bubble tea","ستيك":"Steak","كيتو":"Keto","صيدلية":"Pharmacy","بقالة":"Grocery","حلوى":"Candy","بيجل":"Bagels","سندويشات":"Sandwiches","وجبات خفيفة":"Snacks","المزة":"Mezze","إماراتي":"Emirati","نباتي":"Vegetarian","فشار":"Popcorn","حلويات":"Sweets","مخبز":"Bakery","الأسماك / المأكولات البحرية":"Fish & seafood","مياه":"Water","كاري":"Curry","كوري":"Korean","مخبوزات و معجنات":"Bakery & pastries"};
 const CAT_ICON={"عربي":"🥙","ساندويشات":"🥪","الحلويات":"🍰","المشروبات":"🥤","شاورما":"🌯","معجنات":"🥐","دجاج":"🍗","الوجبات السريعة":"🍟","برغر":"🍔","بيتزا":"🍕","مشاوي":"🍢","قهوة":"☕","دجاج مقلي":"🍗","إفطار":"🍳","كافيه":"☕","عصائر":"🧃","حلويات عربية":"🍯","كيك":"🎂","فلافل":"🧆","مناقيش":"🫓","باستا":"🍝","آيس كريم":"🍨","سوشي":"🍣","صحي":"🥗","سلطة":"🥗","مندي":"🍚","كريبات":"🥞","وافل":"🧇","دونات":"🍩","زهور":"💐","ملحمة":"🥩","مخبوزات":"🥖"};
@@ -413,7 +415,7 @@ function card(r){
   const free=r._fee===0;
   // small square picture on one side (the logo, else the cover), name and details beside it
   return `<a class="rc" href="#/r/${r.b}">
-   <div class="pic">${img(r.logo||r._cover,240,'loading="lazy"')}${free?`<span class="badge">${t('free')}</span>`:''}</div>
+   <div class="pic">${img(r.logo||r._cover,240,'loading="lazy"')}${r.open===false?`<span class="badge" style="background:#52525b">${t('closed')}</span>`:free?`<span class="badge">${t('free')}</span>`:''}</div>
    <div class="bd"><h3>${esc(rN(r))}</h3><div class="cu">${esc(r._cs.map(cuL).join(' · '))}</div>
     <div class="mt"><span class="st">${r._rate?`★ ${r._rate.toFixed(1)}`:`★ ${t('new')}`}${r._rev?` <small style="color:#71717a;font-weight:500">(${r._rev>=1000?Math.round(r._rev/100)/10+'k':r._rev})</small>`:''}</span>
      <span>🕒 ${t('minutes')(r._time)}</span>
@@ -471,7 +473,7 @@ function renderRest(b){
     <div><b>${t('minutes')(r._time)}</b>${t('time')}</div>
     <div><b style="${free?'color:var(--gr)':''}">${free?t('free0'):money(r._fee)}</b>${t('deliv')}</div></div>
    <div class="addr">📍 ${esc(r.ad||arL(r._a))}</div>
-   <div class="note">ⓘ ${t('estNote')}</div></div>
+   <div class="note">ⓘ ${t('estNote')}</div>${r.open===false?`<div class="warn" style="margin-top:8px">🔒 ${t('errClosed')}</div>`:''}</div>
   <div class="msearch">🔍<input id="mq" type="search" placeholder="${esc(t('menuSearch'))}"></div>
   <div class="tabs" id="tabs">${r.menu.map((s,i)=>`<button class="tab ${i?'':'on'}" data-i="${i}">${esc(sN(s))}</button>`).join('')}</div>
   <div id="menu"></div><div style="height:70px"></div>
@@ -486,11 +488,14 @@ function itemQty(k){if(!cart||cart.b!==curRest.b)return 0;return cart.items.filt
 // quantity control on a menu item: "+" when not in cart, "− n +" once added
 const ctl=(k,q)=>q?`<div class="qs ctl"><button data-dec="${k}" aria-label="-">${q===1?'🗑':'−'}</button><span>${q}</span><button data-inc="${k}" aria-label="+">+</button></div>`:`<button class="add ctl" data-inc="${k}" aria-label="+">+</button>`;
 // items priced 0 in the data are sold by size/weight; their real price isn't in the data, so they can't be ordered
-const priced=it=>num(it.p)>0&&it.av!==false;
+const hasOpt=it=>!!(it.o&&it.o.length);
+const priced=it=>it.av!==false&&(num(it.p)>0||(hasOpt(it)&&it.o.some(g=>g.c.some(c=>num(c.p)>0))));
+const fromP=it=>num(it.p)+(it.o||[]).reduce((a,g)=>a+(g.req===false?0:Math.min(...g.c.map(c=>num(c.p)))),0);
+const oL=x=>lang==='en'&&x.o_en||x.o||'';
 function itemHTML(r,si,ii,it){
   const k=String(it.id),q=itemQty(k),off=it.old&&num(it.old)>num(it.p)?Math.round((1-num(it.p)/num(it.old))*100):0;
   return `<div class="it" data-k="${k}"><div class="tx"><div class="nm">${esc(iN(it))}</div>${it.d?`<div class="ds">${esc(it.d)}</div>`:''}
-   <div class="pr">${it.av===false?`<span class="np">${t('unavail')}</span>`:priced(it)?money(it.p):`<span class="np">${t('onSel')}</span>`}${off?`<s>${money(it.old)}</s><span class="off">-${off}%</span>`:''}</div></div>
+   <div class="pr">${it.av===false?`<span class="np">${t('unavail')}</span>`:priced(it)?(hasOpt(it)?t('from')+' ':'')+money(hasOpt(it)?fromP(it):it.p):`<span class="np">${t('onSel')}</span>`}${off?`<s>${money(it.old)}</s><span class="off">-${off}%</span>`:''}</div></div>
    <div class="im">${it.img?img(it.img,280,'loading="lazy"'):`<div class="ph0">🍽️</div>`}
    ${priced(it)?ctl(k,q):''}</div></div>`;
 }
@@ -508,7 +513,7 @@ function drawMenu(q){
     if(e.target.closest('.qs')&&!inc&&!dec)return;
     const k=inc?inc.dataset.inc:dec?dec.dataset.dec:e.target.closest('.it')?.dataset.k;if(!k)return;
     const it=r._idx[k];if(!it)return;
-    if(inc)addToCart(r,k,it,1,'',true);else if(dec)decFromCart(k);else openItem(r,k,it);
+    if(inc&&!hasOpt(it))addToCart(r,k,it,1,'',true);else if(dec)decFromCart(k);else openItem(r,k,it);
   };
   setupSpy();
 }
@@ -519,19 +524,30 @@ function setupSpy(){
   document.querySelectorAll('#menu .sec').forEach(s=>spyIO.observe(s));
 }
 function openItem(r,k,it){
-  let q=1,note='';
+  let q=1,note='';const G=it.o||[];const sel=G.map(()=>-1);
+  const unit=()=>num(it.p)+G.reduce((a,g,gi)=>a+(sel[gi]>=0?num(g.c[sel[gi]].p):0),0);
+  const ok=()=>G.every((g,gi)=>g.req===false||sel[gi]>=0)&&unit()>0;
+  const can=priced(it)&&r.open!==false;
+  const why=r.open===false?t('errClosed'):it.av===false?t('unavail'):t('onSelNote');
   $('#sheet').innerHTML=`<button class="ib x" onclick="closeSheet()">✕</button>
    ${it.img?img(it.img,900,'class="simg"'):'<div class="grab"></div>'}
    <div class="sb"><h2>${esc(iN(it))}</h2>${it.d?`<div class="ds">${esc(it.d)}</div>`:''}
-   ${priced(it)?'':`<p class="np" style="display:block;line-height:1.7;margin:12px 0 0">ⓘ ${t('onSelNote')}</p>`}
-   <div style="margin-top:10px;font-weight:900;font-size:17px" ${priced(it)?'':'hidden'}>${money(it.p)} ${it.old&&num(it.old)>num(it.p)?`<s style="color:#a1a1aa;font-weight:500;font-size:13px">${money(it.old)}</s>`:''}</div>
-   <div ${priced(it)?'':'hidden'}><label class="lb">${t('note')}</label><textarea id="inote" rows="2" placeholder="${esc(t('notePh'))}"></textarea>
+   ${can?'':`<p class="np" style="display:block;line-height:1.7;margin:12px 0 0">ⓘ ${why}</p>`}
+   <div ${can?'':'hidden'}>
+   ${G.map((g,gi)=>`<div class="og"><div class="ogh"><b>${esc(lang==='en'&&g.g_en||g.g)}</b><small>${g.req===false?t('optional'):t('required')}</small></div>
+     ${g.c.map((c,ci)=>`<label class="oc2"><input type="radio" name="g${gi}" data-g="${gi}" value="${ci}"><span>${esc(lang==='en'&&c.n_en||c.n)}</span><b>${num(c.p)?(num(it.p)?'+':'')+money(c.p):''}</b></label>`).join('')}</div>`).join('')}
+   <div style="margin-top:12px;font-weight:900;font-size:17px" id="iu"></div>
+   <label class="lb">${t('note')}</label><textarea id="inote" rows="2" placeholder="${esc(t('notePh'))}"></textarea>
    <div class="qrow"><div class="step"><button id="qm">−</button><span id="qv">1</span><button id="qp">+</button></div>
-    <button class="btn" id="qa" style="flex:1">${t('add')} · <span id="qt">${money(it.p)}</span></button></div></div></div>`;
-  const up=()=>{$('#qv').textContent=q;$('#qt').textContent=money(q*num(it.p))};
+    <button class="btn" id="qa" style="flex:1">${t('add')} · <span id="qt"></span></button></div></div></div>`;
+  const up=()=>{const u=unit();$('#qv').textContent=q;$('#qt').textContent=ok()?money(q*u):(G.length?t('pickOpt'):money(0));
+    $('#iu').innerHTML=u?money(u)+(!G.length&&it.old&&num(it.old)>num(it.p)?` <s style="color:#a1a1aa;font-weight:500;font-size:13px">${money(it.old)}</s>`:''):'';$('#qa').classList.toggle('gray',!ok())};
+  $('#sheet').querySelectorAll('input[type=radio]').forEach(x=>x.onchange=()=>{sel[+x.dataset.g]=+x.value;up()});
   $('#qm').onclick=()=>{if(q>1){q--;up()}};$('#qp').onclick=()=>{q++;up()};
-  $('#qa').onclick=()=>{note=$('#inote').value.trim();closeSheet();addToCart(r,k,it,q,note)};
-  openSheet();
+  $('#qa').onclick=()=>{if(!ok())return toast(t('pickOpt'));note=$('#inote').value.trim();closeSheet();
+    const pick=G.map((g,gi)=>sel[gi]>=0?g.c[sel[gi]]:null).filter(Boolean);
+    addToCart(r,k,it,q,note,false,G.length?{opts:sel.slice(),unit:unit(),o:pick.map(c=>c.n).join('، '),o_en:pick.map(c=>c.n_en||c.n).join(', ')}:null)};
+  up();openSheet();
 }
 function confirmBox(msg,okLabel,ok){
   $('#sheet').innerHTML=`<div class="grab"></div><div class="sb conf"><div style="font-size:40px">🛒</div><p style="font-weight:700;line-height:1.7">${esc(msg)}</p>
@@ -544,12 +560,13 @@ function decFromCart(k){
   if(!cart.items.length)cart=null;
   saveCart();refreshItem(k);updateCartBar();
 }
-function addToCart(r,k,it,q,note,quiet){
-  if(!priced(it))return;
-  if(cart&&cart.items.length&&cart.b!==r.b){confirmBox(t('clearQ'),t('yes'),()=>{cart=null;addToCart(r,k,it,q,note,quiet)});return}
+function addToCart(r,k,it,q,note,quiet,opt){
+  if(!priced(it))return;if(r.open===false)return toast(t('errClosed'));
+  if(cart&&cart.items.length&&cart.b!==r.b){confirmBox(t('clearQ'),t('yes'),()=>{cart=null;addToCart(r,k,it,q,note,quiet,opt)});return}
   if(!cart||cart.b!==r.b)cart={b:r.b,items:[]};
-  const ex=cart.items.find(i=>i.k===k&&i.note===note);
-  if(ex)ex.q+=q;else cart.items.push({k,id:it.id,n:it.n,n_en:it.n_en||'',p:num(it.p),img:it.img||'',q,note});
+  const lk=k+(opt?'|'+opt.opts.join(','):'');
+  const ex=cart.items.find(i=>(i.lk||i.k)===lk&&i.note===note);
+  if(ex)ex.q+=q;else cart.items.push({k,lk,id:it.id,n:it.n,n_en:it.n_en||'',p:opt?opt.unit:num(it.p),img:it.img||'',q,note,opts:opt?opt.opts:null,o:opt?opt.o:'',o_en:opt?opt.o_en:''});
   saveCart();if(!quiet||itemQty(k)===1)toast(t('added'));refreshItem(k);updateCartBar();
 }
 function refreshItem(k){
@@ -573,7 +590,7 @@ function renderCart(){
   <div class="box"><a class="rh" href="#/r/${r.b}" style="color:inherit;text-decoration:none">${img(r.logo,140)}<div><b>${esc(rN(r))}</b><small>${esc(arL(r._a))}</small></div></a>
    <div class="eta">🛵<div>${t('estDel')}<br><b>${t('minutes')(r._time)} – ${t('minutes')(r._time+10)}</b></div></div></div>
   <div class="box" id="cits">${cart.items.map((i,x)=>`<div class="ci">${i.img?img(i.img,160):`<div class="ph0">🍽️</div>`}
-    <div class="tx"><div class="nm">${esc(iN(i))}</div>${i.note?`<div class="nt">📝 ${esc(i.note)}</div>`:''}<div class="pr">${money(i.p*i.q)}</div></div>
+    <div class="tx"><div class="nm">${esc(iN(i))}</div>${i.o?`<div class="nt">${esc(oL(i))}</div>`:''}${i.note?`<div class="nt">📝 ${esc(i.note)}</div>`:''}<div class="pr">${money(i.p*i.q)}</div></div>
     <div class="step"><button data-x="${x}" data-d="-1">${i.q===1?'🗑':'−'}</button><span>${i.q}</span><button data-x="${x}" data-d="1">+</button></div></div>`).join('')}
    <a href="#/r/${r.b}" style="display:block;color:var(--o);font-weight:800;margin-top:10px;text-decoration:none">${t('addMore')}</a></div>
   <div class="box"><h3>${t('address')}</h3>
@@ -601,7 +618,7 @@ function renderCart(){
 async function placeOrder(r,sub,fee,tot){
   const b=$('#place');if(b.disabled)return;b.disabled=true;const old=b.innerHTML;b.innerHTML='<span class="spin" style="width:18px;height:18px;margin:0;display:inline-block;border-width:2px"></span>';
   try{
-    const o=await rpc('place_order',{p_restaurant:r.b,p_items:cart.items.map(i=>({id:i.id,q:i.q,note:i.note||''})),p_phone:checkout.phone.replace(/\D/g,''),p_address:checkout.addr.trim(),
+    const o=await rpc('place_order',{p_restaurant:r.b,p_items:cart.items.map(i=>({id:i.id,q:i.q,note:i.note||'',opts:i.opts||[]})),p_phone:checkout.phone.replace(/\D/g,''),p_address:checkout.addr.trim(),
       p_area:checkout.area||r._a,p_lat:checkout.ll?checkout.ll[0]:null,p_lng:checkout.ll?checkout.ll[1]:null,p_pay:checkout.pay});
     orders.unshift(keep(o));saveOrders();cart=null;saveCart();toast(t('placed'));location.hash='#/track/'+o.id;
   }catch(e){b.disabled=false;b.innerHTML=old;toast(errMsg(e))}
@@ -609,7 +626,7 @@ async function placeOrder(r,sub,fee,tot){
 /* ================= ORDERS / TRACK ================= */
 const SPEED=20; // demo restaurants: 1 real second = 20 simulated seconds (same rule as the server)
 const STAGES=[0,.08,.5,.6,1];
-const ST_IDX={placed:0,preparing:1,picked_up:2,on_the_way:3,delivered:4,cancelled:-1};
+const ST_IDX={placed:0,preparing:1,ready:1,picked_up:2,on_the_way:3,delivered:4,cancelled:-1};
 function keep(o){o._off=(o.now||Date.now())-Date.now();return o}
 const nowS=o=>Date.now()+(o._off||0);
 function prog(o){if(o.status==='cancelled')return -1;if(o.status==='delivered')return 1;
@@ -632,7 +649,7 @@ function renderOrders(){
      ${s>=0&&s<4?`<a class="btn" href="#/track/${o.id}">${t('track')}</a>`:`<a class="btn gray" href="#/track/${o.id}">${t('details')}</a>`}
      <button class="btn ghost" data-re="${o.id}">${t('reorder')}</button></div></div></div>`}).join('');
   v.onclick=e=>{const b=e.target.closest('[data-re]');if(!b)return;const o=orders.find(x=>x.id===b.dataset.re);const r=BY[o.b];
-    const go=()=>{cart={b:o.b,items:o.items.map(i=>({...i,k:String(i.id)}))};saveCart();location.hash='#/cart'};
+    const go=()=>{cart={b:o.b,items:o.items.map(i=>({...i,k:String(i.id),lk:String(i.id)+(i.opts&&i.opts.length?'|'+i.opts.join(','):'')}))};saveCart();location.hash='#/cart'};
     if(cart&&cart.items.length&&cart.b!==o.b)confirmBox(t('clearQ'),t('yes'),go);else go()};
 }
 let trackTimer;
@@ -646,24 +663,24 @@ function renderTrack(id){
    <div class="box" id="tDrv"></div>
    <div class="box"><ul class="tl" id="tTl"></ul></div>
    <div class="box"><div class="rh" style="margin-bottom:10px">${img(r.logo,140)}<div><b>${esc(rN(r))}</b><small>${t('orderNo')} #${o.id} · ${t('payL')[o.pay]}</small></div></div>
-    ${o.items.map(i=>`<div style="display:flex;justify-content:space-between;font-size:13.5px;padding:4px 0"><span>${i.q}× ${esc(iN(i))}</span><span>${money(i.p*i.q)}</span></div>`).join('')}
+    ${o.items.map(i=>`<div style="display:flex;justify-content:space-between;font-size:13.5px;padding:4px 0"><span>${i.q}× ${esc(iN(i))}${i.o?` <small style="color:var(--mut)">(${esc(oL(i))})</small>`:''}</span><span>${money(i.p*i.q)}</span></div>`).join('')}
     <div class="sum" style="margin-top:8px;border-top:1px solid var(--bd);padding-top:6px"><div><span>${t('sub')}</span><span>${money(o.sub)}</span></div><div><span>${t('delFee')}</span><span>${o.fee?money(o.fee):t('free0')}</span></div><div><span>${t('service')}</span><span>${money(o.service)}</span></div><div class="tot"><span>${t('total')}</span><span>${money(o.total)}</span></div></div>
     <div style="font-size:12.5px;color:var(--mut);margin-top:8px">📍 ${esc(arL(o.area))} — ${esc(o.addr)}</div></div>
    <div style="padding:0 12px 20px" id="tAct"></div>`;
   const tick=()=>{
     const s=stage(o),p=prog(o);
     const rem=Math.max(0,Math.ceil(o.eta*(1-Math.max(p,0))));
-    $('#tHead').innerHTML=s<0?`<div style="font-size:40px">✖️</div><b>${t('cancelled')}</b>`:s===4?`<div style="font-size:44px">🎉</div><b style="font-size:17px">${t('arrived')}</b>`:
+    $('#tHead').innerHTML=s<0?`<div style="font-size:40px">✖️</div><b>${t('cancelled')}</b>${o.reason?`<div style="color:var(--mut);font-size:13px;margin-top:4px">${t('rejected')}${o.reason!=='rejected'?' — '+esc(o.reason):''}</div>`:''}`:s===4?`<div style="font-size:44px">🎉</div><b style="font-size:17px">${t('arrived')}</b>`:
       `<div style="color:var(--mut);font-size:13px">${t('arrive')}</div><div class="big">${t('minutes')(rem)}</div><div style="font-weight:800;margin-top:2px">${t('st')[s]}</div><div class="prog"><i style="width:${Math.round(p*100)}%"></i></div>`;
     $('#tTl').innerHTML=t('st').map((n,i)=>{const done=s>i||s===4,cur=s===i&&s<4;const tm=o.at+STAGES[i]*o.eta*60000;
       return `<li class="${done||(i===4&&s===4)?'dn':''} ${cur?'cur':''}"><div class="dot">${done||(i===4&&s===4)?'✓':cur?'●':''}</div><div><b>${n}</b><small>${s>=i?clock(tm)+' · ':''}${t('stS')[i]}</small></div></li>`}).join('');
     if(s<0)$('#tTl').innerHTML='';
-    $('#tDrv').style.display=s>=2&&s<4?'':'none';
+    $('#tDrv').style.display=s>=2&&s<4&&o.driver?'':'none';
     $('#tDrv').innerHTML=`<div class="drv"><div class="av">🛵</div><div style="flex:1"><b>${esc(drvN(o.driver))}</b><div style="font-size:12px;color:var(--mut)">${t('driver')} · ★ 4.9</div></div><a class="btn ghost" style="width:auto;padding:9px 14px" href="tel:0790000000">📞 ${t('call')}</a></div>`;
     drawMap(o,r,s,p);
     $('#tAct').innerHTML=s>=0&&s<2?`<button class="btn gray" id="cOrd">${t('cancel')}</button>`:s===4||s<0?`<button class="btn ghost" id="reO">${t('reorder')}</button>`:'';
     $('#cOrd')&&($('#cOrd').onclick=()=>confirmBox(t('cancelQ'),t('cancel'),()=>rpc('cancel_order',{p_code:o.id,p_token:o.token}).then(n=>{Object.assign(o,keep(n));saveOrders();tick();renderNav()}).catch(e=>toast(errMsg(e)))));
-    $('#reO')&&($('#reO').onclick=()=>{const go=()=>{cart={b:o.b,items:o.items.map(i=>({...i,k:String(i.id)}))};saveCart();location.hash='#/cart'};if(cart&&cart.items.length&&cart.b!==o.b)confirmBox(t('clearQ'),t('yes'),go);else go()});
+    $('#reO')&&($('#reO').onclick=()=>{const go=()=>{cart={b:o.b,items:o.items.map(i=>({...i,k:String(i.id),lk:String(i.id)+(i.opts&&i.opts.length?'|'+i.opts.join(','):'')}))};saveCart();location.hash='#/cart'};if(cart&&cart.items.length&&cart.b!==o.b)confirmBox(t('clearQ'),t('yes'),go);else go()});
     if(s===4||s<0){clearInterval(trackTimer);renderNav()}
   };
   clearInterval(trackTimer);tick();trackTimer=setInterval(()=>{if(!location.hash.startsWith('#/track/'+id))return clearInterval(trackTimer);tick()},1000);
@@ -701,7 +718,7 @@ async function getRoute(o){if(o.route)return o.route;const a=o.from,b=o.to;
 let MP=null;
 function drawMap(o,r,s,p){
  const el=$('#tMap');if(!el)return;
- if(!o.from||!o.to){o.from=o.from||areaLL(r._a,r.b);o.to=o.to||o.ll||areaLL(o.area,o.id);saveOrders()}
+ if(!o.from||!o.to){o.from=o.from||(r.lat?[r.lat,r.lng]:areaLL(r._a,r.b));o.to=o.to||o.ll||areaLL(o.area,o.id);saveOrders()}
  let dt=0;if(s>=3)dt=Math.min(1,(p-STAGES[3])/(1-STAGES[3]));if(s===4)dt=1;
  if(MP&&MP.el!==el)MP=null;
  if(!MP){MP={el,s,dt,ready:false,fail:false};const me=MP;el.classList.add('real');el.setAttribute('dir','ltr');
@@ -752,7 +769,7 @@ async function boot(){
   applyLang();
   const home=$('#v-home'),cached=store.get('wasl_rest',null);
   const fresh=rpc('list_restaurants').then(l=>{store.set('wasl_rest',l);return l});
-  if(cached&&cached.length){prepData(cached);route();fresh.catch(()=>{})} // instant start; the fresh list is used next time
+  if(cached&&cached.length){prepData(cached);route();fresh.then(l=>l.forEach(x=>{const r=BY[x.b];if(r){r.open=x.open;r.lat=x.lat;r.lng=x.lng}})).catch(()=>{})} // instant start; the fresh list is used next time
   else{home.classList.add('on');home.innerHTML=`<div class="empty" style="padding-top:30vh"><div class="spin"></div>${t('loading')}</div>`;
     try{prepData(await fresh);route()}catch(e){home.innerHTML=`<div class="empty" style="padding-top:30vh"><div>📡</div><b>${t('netErr')}</b><p><button class="btn" onclick="location.reload()">${t('retry')}</button></p></div>`}}
   syncOrders();
