@@ -12,7 +12,7 @@
 html,body{margin:0}
 body{font-family:"Tajawal","Segoe UI",Tahoma,-apple-system,Arial,sans-serif;background:#e9e9ee;color:var(--tx);font-size:15px}
 button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
-button{cursor:pointer;border:0;background:none}
+button{cursor:pointer;border:0;background:none;touch-action:manipulation;user-select:none;-webkit-user-select:none}
 img{display:block}
 #app{max-width:560px;margin:0 auto;min-height:100vh;background:var(--bg);position:relative;padding-bottom:76px}
 .view{display:none}.view.on{display:block}
@@ -108,7 +108,9 @@ select.sort{border:1px solid var(--bd);background:#fff;border-radius:10px;paddin
 .it .im img{width:100%;height:100%;object-fit:cover;border-radius:12px;background:#fff}
 .it .ph0{width:100%;height:100%;border-radius:12px;background:var(--ol);display:grid;place-items:center;font-size:34px}
 .add{z-index:2;position:absolute;bottom:-6px;inset-inline-end:-6px;width:34px;height:34px;border-radius:11px;background:#fff;color:var(--o);font-size:22px;font-weight:900;box-shadow:0 2px 8px rgba(0,0,0,.15);display:grid;place-items:center}
-.add.q{background:var(--o);color:#fff;font-size:15px}
+.qs{z-index:2;position:absolute;bottom:-6px;inset-inline-end:-6px;display:flex;align-items:center;background:var(--o);color:#fff;border-radius:11px;box-shadow:0 2px 8px rgba(0,0,0,.18);height:34px}
+.qs button{width:32px;height:34px;color:#fff;font-size:20px;font-weight:900;display:grid;place-items:center}
+.qs span{min-width:18px;text-align:center;font-weight:900;font-size:14px}
 .cartbar{position:fixed;bottom:66px;left:50%;transform:translateX(-50%);width:calc(100% - 24px);max-width:536px;background:var(--o);color:#fff;border-radius:14px;display:flex;align-items:center;gap:10px;padding:13px 14px;font-weight:800;box-shadow:0 6px 18px rgba(14,147,132,.35);z-index:35;text-decoration:none}
 .cartbar .n{background:rgba(255,255,255,.25);border-radius:8px;padding:2px 9px}
 .cartbar .t{margin-inline-start:auto}
@@ -147,7 +149,7 @@ label.lb{display:block;font-size:13px;font-weight:800;margin:14px 0 6px}
 .ci .nm{font-weight:800;font-size:13.5px}
 .ci .nt{font-size:11.5px;color:var(--mut)}
 .ci .pr{font-weight:800;font-size:13.5px;margin-top:3px}
-.ci .step button{width:28px;height:28px;font-size:16px}
+.ci .step button{width:34px;height:34px;font-size:18px}
 .sum div{display:flex;justify-content:space-between;padding:5px 0;font-size:14px}
 .sum .tot{border-top:1px dashed var(--bd);margin-top:6px;padding-top:10px;font-weight:900;font-size:16.5px}
 .rh{display:flex;gap:10px;align-items:center}
@@ -463,12 +465,14 @@ function renderRest(b){
   updateCartBar();
 }
 function itemQty(k){if(!cart||cart.b!==curRest.b)return 0;return cart.items.filter(i=>i.k===k).reduce((a,i)=>a+i.q,0)}
+// quantity control on a menu item: "+" when not in cart, "− n +" once added
+const ctl=(k,q)=>q?`<div class="qs ctl"><button data-dec="${k}" aria-label="-">${q===1?'🗑':'−'}</button><span>${q}</span><button data-inc="${k}" aria-label="+">+</button></div>`:`<button class="add ctl" data-inc="${k}" aria-label="+">+</button>`;
 function itemHTML(r,si,ii,it){
   const k=si+'.'+ii,q=itemQty(k),off=it.old&&num(it.old)>num(it.p)?Math.round((1-num(it.p)/num(it.old))*100):0;
   return `<div class="it" data-k="${k}"><div class="tx"><div class="nm">${esc(it.n)}</div>${it.d?`<div class="ds">${esc(it.d)}</div>`:''}
    <div class="pr">${money(it.p)}${off?`<s>${money(it.old)}</s><span class="off">-${off}%</span>`:''}</div></div>
    <div class="im">${it.img?img(it.img,280,'loading="lazy"'):`<div class="ph0">🍽️</div>`}
-   <button class="add ${q?'q':''}" data-add="${k}">${q||'+'}</button></div></div>`;
+   ${ctl(k,q)}</div></div>`;
 }
 function drawMenu(q){
   const r=curRest;const w=norm(q.trim()).split(/\s+/).filter(Boolean);
@@ -480,9 +484,11 @@ function drawMenu(q){
   });
   $('#menu').innerHTML=html||`<div class="empty"><div>🍽️</div>${t('noItems')}</div>`;
   $('#menu').onclick=e=>{
-    const a=e.target.closest('[data-add]');const k=(a||e.target.closest('.it'))?.dataset[a?'add':'k'];if(!k)return;
+    const inc=e.target.closest('[data-inc]'),dec=e.target.closest('[data-dec]');
+    if(e.target.closest('.qs')&&!inc&&!dec)return;
+    const k=inc?inc.dataset.inc:dec?dec.dataset.dec:e.target.closest('.it')?.dataset.k;if(!k)return;
     const [si,ii]=k.split('.').map(Number);const it=r.menu[si].i[ii];
-    if(a&&!a.classList.contains('q')){e.stopPropagation();addToCart(r,k,it,1,'')}else openItem(r,k,it);
+    if(inc)addToCart(r,k,it,1,'',true);else if(dec)decFromCart(k);else openItem(r,k,it);
   };
   setupSpy();
 }
@@ -511,16 +517,23 @@ function confirmBox(msg,okLabel,ok){
    <div style="display:flex;gap:10px"><button class="btn gray" style="flex:1" onclick="closeSheet()">${t('no')}</button><button class="btn" style="flex:1" id="cy">${esc(okLabel)}</button></div></div>`;
   $('#cy').onclick=()=>{closeSheet();ok()};openSheet();
 }
-function addToCart(r,k,it,q,note){
-  if(cart&&cart.items.length&&cart.b!==r.b){confirmBox(t('clearQ'),t('yes'),()=>{cart=null;addToCart(r,k,it,q,note)});return}
+function decFromCart(k){
+  if(!cart)return;
+  for(let x=cart.items.length-1;x>=0;x--){const i=cart.items[x];if(i.k===k){i.q--;if(i.q<=0)cart.items.splice(x,1);break}}
+  if(!cart.items.length)cart=null;
+  saveCart();refreshItem(k);updateCartBar();
+}
+function addToCart(r,k,it,q,note,quiet){
+  if(cart&&cart.items.length&&cart.b!==r.b){confirmBox(t('clearQ'),t('yes'),()=>{cart=null;addToCart(r,k,it,q,note,quiet)});return}
   if(!cart||cart.b!==r.b)cart={b:r.b,items:[]};
   const ex=cart.items.find(i=>i.k===k&&i.note===note);
   if(ex)ex.q+=q;else cart.items.push({k,n:it.n,p:num(it.p),img:it.img||'',q,note});
-  saveCart();toast(t('added'));refreshItem(k);updateCartBar();
+  saveCart();if(!quiet||itemQty(k)===1)toast(t('added'));refreshItem(k);updateCartBar();
 }
 function refreshItem(k){
   if(!curRest)return;
-  document.querySelectorAll(`#menu [data-add="${k}"]`).forEach(b=>{const q=itemQty(k);b.textContent=q||'+';b.classList.toggle('q',!!q)});
+  const q=itemQty(k);
+  document.querySelectorAll(`#menu .it[data-k="${k}"] .ctl`).forEach(c=>{c.outerHTML=ctl(k,q)});
 }
 function updateCartBar(){
   const b=$('#cbar');if(!b)return;
