@@ -332,7 +332,7 @@ function itemSheet(it,secId){
      <div class="row"><div><label class="lb">السعر (د.أ)</label><input class="inp" id="p" inputmode="decimal" dir="ltr" value="${it&&num(it.p)?num(it.p):''}" placeholder="0.00"></div>
       <div><label class="lb">السعر قبل الخصم</label><input class="inp" id="old" inputmode="decimal" dir="ltr" value="${it&&it.old?num(it.old):''}" placeholder="اختياري"></div></div>
      <label class="lb">القسم</label><select class="inp" id="sec">${ST.menu.map(s=>`<option value="${s.id}" ${s.id===secId?'selected':''}>${esc(s.s)}</option>`).join('')}</select>
-     <label class="lb">رابط الصورة</label><input class="inp" id="img" dir="ltr" value="${esc(it?it.img||'':'')}" placeholder="https://…">
+     <label class="lb">رابط الصورة</label><input class="inp" id="img" dir="ltr" value="${esc(it&&it.img?(it.img[0]==='/'?location.origin+it.img:it.img):'')}" placeholder="https://…">
      <label class="lb">الأحجام والخيارات</label>
      <p class="muted" style="margin:0 2px">مثلاً كيكة: مجموعة «الحجم» وفيها «8 أشخاص» بسعر 18 و«12 شخص» بسعر 25. إذا الصنف سعره حسب الحجم خلّي السعر فوق فاضي (0) وحط سعر كل حجم كامل. إذا في سعر فوق، سعر الخيار بينضاف عليه.</p>
      <div id="groups">${G.map((g,gi)=>`<div class="og"><div class="row"><input class="inp" data-g="${gi}" data-f="g" value="${esc(g.g)}" placeholder="اسم المجموعة (مثلاً: الحجم)">
@@ -355,7 +355,7 @@ function itemSheet(it,secId){
     $('#ok').onclick=save;
     if(!isNew)$('#del').onclick=()=>confirmBox(`حذف «${it.n}»؟`,'احذف',async()=>{try{ST=await rpc('store_delete_item',{p_id:it.id});render();toast('تم الحذف')}catch(e){toast(errMsg(e))}});
   };
-  let F={};const keepFields=()=>{F={n:$('#n').value,ne:$('#ne').value,d:$('#d').value,p:$('#p').value,old:$('#old').value,sec:$('#sec').value,img:$('#img').value};it=Object.assign({},it||{},{n:F.n,n_en:F.ne,d:F.d,p:F.p,old:F.old,img:F.img});secId=+F.sec};
+  let F={};const keepFields=()=>{F={n:$('#n').value,ne:$('#ne').value,d:$('#d').value,p:$('#p').value,old:$('#old').value,sec:$('#sec').value,img:$('#img').value.trim().replace(location.origin+'/img/','/img/')};it=Object.assign({},it||{},{n:F.n,n_en:F.ne,d:F.d,p:F.p,old:F.old,img:F.img});secId=+F.sec};
   async function save(){
     keepFields();const err=$('#ierr');err.textContent='';
     const opts=G.map(g=>({g:(g.g||'').trim(),req:g.req!==false,c:g.c.filter(c=>(c.n||'').trim()).map(c=>({n:c.n.trim(),p:num(c.p)}))})).filter(g=>g.g&&g.c.length);
