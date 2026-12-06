@@ -670,7 +670,7 @@ function renderTrack(id){
   const tick=()=>{
     const s=stage(o),p=prog(o);
     const rem=Math.max(0,Math.ceil(o.eta*(1-Math.max(p,0))));
-    $('#tHead').innerHTML=s<0?`<div style="font-size:40px">✖️</div><b>${t('cancelled')}</b>${o.reason?`<div style="color:var(--mut);font-size:13px;margin-top:4px">${t('rejected')}${o.reason!=='rejected'?' — '+esc(o.reason):''}</div>`:''}`:s===4?`<div style="font-size:44px">🎉</div><b style="font-size:17px">${t('arrived')}</b>`:
+    $('#tHead').innerHTML=s<0?`<div style="font-size:40px">✖️</div><b>${t('cancelled')}</b>${o.reason?`<div style="color:var(--mut);font-size:13px;margin-top:4px">${o.by==='admin'?esc(o.reason):t('rejected')+(o.reason!=='rejected'?' — '+esc(o.reason):'')}</div>`:''}`:s===4?`<div style="font-size:44px">🎉</div><b style="font-size:17px">${t('arrived')}</b>`:
       `<div style="color:var(--mut);font-size:13px">${t('arrive')}</div><div class="big">${t('minutes')(rem)}</div><div style="font-weight:800;margin-top:2px">${t('st')[s]}</div><div class="prog"><i style="width:${Math.round(p*100)}%"></i></div>`;
     $('#tTl').innerHTML=t('st').map((n,i)=>{const done=s>i||s===4,cur=s===i&&s<4;const tm=o.at+STAGES[i]*o.eta*60000;
       return `<li class="${done||(i===4&&s===4)?'dn':''} ${cur?'cur':''}"><div class="dot">${done||(i===4&&s===4)?'✓':cur?'●':''}</div><div><b>${n}</b><small>${s>=i?clock(tm)+' · ':''}${t('stS')[i]}</small></div></li>`}).join('');

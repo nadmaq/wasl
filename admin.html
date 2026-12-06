@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0e9384">
+<meta name="robots" content="noindex">
+<title>وصل – لوحة الشركة</title>
+<style>
+:root{--o:#0e9384;--o2:#14b8a6;--od:#0b7468;--ol:#e7f6f3;--bg:#f5f5f7;--card:#fff;--tx:#17171a;--mut:#6b7280;--bd:#ececf0;--gr:#16a34a;--rd:#dc2626;--am:#d97706;--r:16px;--sh:0 2px 10px rgba(0,0,0,.06)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,"Noto Sans Arabic",sans-serif;background:var(--bg);color:var(--tx);font-size:15px;max-width:760px;margin:auto;min-height:100vh;padding-bottom:80px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;touch-action:manipulation}
+.top{position:sticky;top:0;z-index:20;background:var(--o);color:#fff;padding:12px 14px;display:flex;align-items:center;gap:10px}
+.top .lg{width:38px;height:38px;border-radius:10px;background:#fff;object-fit:cover}
+.top h1{font-size:16px;margin:0;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top small{display:block;font-size:11.5px;opacity:.85;font-weight:500}
+.sw{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.18);border-radius:99px;padding:6px 12px;font-weight:800;font-size:13px;color:#fff}
+.sw i{width:10px;height:10px;border-radius:50%;background:#bbf7d0}.sw.off i{background:#fecaca}
+.ib{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.18);color:#fff;font-size:17px;display:grid;place-items:center}
+.nav{position:fixed;bottom:0;left:0;right:0;max-width:760px;margin:auto;background:#fff;border-top:1px solid var(--bd);display:flex;z-index:30;padding-bottom:env(safe-area-inset-bottom)}
+.nav button{flex:1;padding:9px 0 8px;font-size:12px;font-weight:700;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:2px;position:relative}
+.nav button span{font-size:20px}.nav button.on{color:var(--o)}
+.nav b{position:absolute;top:4px;left:calc(50% + 6px);background:var(--rd);color:#fff;border-radius:99px;font-size:11px;padding:1px 6px}
+.box{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);margin:12px;padding:14px}
+h2{font-size:16px;margin:18px 16px 6px;display:flex;align-items:center;gap:8px}
+h2 small{background:var(--ol);color:var(--od);border-radius:99px;padding:1px 9px;font-size:12px}
+.btn{display:inline-block;text-align:center;background:var(--o);color:#fff;border-radius:12px;padding:11px 16px;font-weight:800;font-size:14px}
+.btn.full{display:block;width:100%}
+.btn.ghost{background:var(--ol);color:var(--od)}.btn.gray{background:var(--bg);color:var(--tx)}.btn.red{background:#fee2e2;color:var(--rd)}.btn.amber{background:#fef3c7;color:#92400e}
+.btn:disabled{opacity:.5}
+.inp,textarea,select{width:100%;border:1.5px solid var(--bd);border-radius:12px;padding:11px 12px;background:#fff;outline:none}
+.inp:focus,textarea:focus{border-color:var(--o)}
+.lb{display:block;font-size:13px;font-weight:700;color:var(--mut);margin:12px 2px 6px}
+.row{display:flex;gap:10px;align-items:center}.row>*{flex:1}
+.muted{color:var(--mut);font-size:13px}
+.empty{text-align:center;color:var(--mut);padding:40px 20px}.empty div{font-size:40px;margin-bottom:6px}
+.err{color:var(--rd);font-size:13px;margin-top:8px}
+/* login */
+.auth{max-width:420px;margin:8vh auto 0;padding:0 16px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:900;font-size:22px;justify-content:center;margin-bottom:6px}
+.brand i{font-style:normal;background:var(--o);color:#fff;width:40px;height:40px;border-radius:12px;display:grid;place-items:center}
+.seg{display:flex;background:var(--bg);border-radius:12px;padding:4px;gap:4px;margin:16px 0 4px}
+.seg button{flex:1;padding:9px;border-radius:9px;font-weight:700;color:var(--mut)}.seg button.on{background:#fff;color:var(--tx);box-shadow:var(--sh)}
+/* orders */
+.oc{background:#fff;border-radius:var(--r);box-shadow:var(--sh);margin:10px 12px;padding:14px;border-inline-start:5px solid var(--bd)}
+.oc.placed{border-color:var(--rd);animation:pulse 1.6s infinite}.oc.preparing{border-color:var(--am)}.oc.ready{border-color:var(--o)}.oc.on_the_way,.oc.picked_up{border-color:#2563eb}
+@keyframes pulse{50%{box-shadow:0 0 0 4px rgba(220,38,38,.18)}}
+.oh{display:flex;align-items:center;gap:8px;margin-bottom:8px}.oh b{font-size:16px}.oh .sp{flex:1}
+.pill{font-size:12px;font-weight:800;border-radius:99px;padding:3px 10px;background:var(--bg)}
+.pill.placed{background:#fee2e2;color:var(--rd)}.pill.preparing{background:#fef3c7;color:#92400e}.pill.ready{background:var(--ol);color:var(--od)}.pill.on_the_way,.pill.picked_up{background:#dbeafe;color:#1d4ed8}.pill.delivered{background:#dcfce7;color:#166534}.pill.cancelled{background:#f4f4f5;color:#71717a}
+.li{display:flex;gap:8px;padding:5px 0;border-bottom:1px dashed var(--bd);font-size:14px}.li:last-child{border:0}.li .q{font-weight:900;color:var(--o);min-width:26px}.li .x{flex:1}.li small{display:block;color:var(--mut)}
+.meta{font-size:13px;color:var(--mut);margin-top:8px;line-height:1.8}.meta a{color:var(--o);font-weight:700;text-decoration:none}
+.acts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.acts>*{flex:1}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.chips button{border:1.5px solid var(--bd);border-radius:99px;padding:6px 12px;font-weight:700;font-size:13px}.chips button.on{border-color:var(--o);background:var(--ol);color:var(--od)}
+/* menu */
+.sec{background:#fff;border-radius:var(--r);box-shadow:var(--sh);margin:10px 12px;overflow:hidden}
+.sech{display:flex;align-items:center;gap:8px;padding:12px 14px;font-weight:800}.sech .sp{flex:1}.sech small{color:var(--mut);font-weight:500}
+.it{display:flex;align-items:center;gap:10px;padding:10px 14px;border-top:1px solid var(--bd)}
+.it img,.it .ph{width:48px;height:48px;border-radius:10px;object-fit:cover;background:var(--bg);flex:none;display:grid;place-items:center}
+.it .tx{flex:1;min-width:0}.it .nm{font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.it .pr{font-size:13px;color:var(--mut)}.it .pr b{color:var(--tx)}
+.it.off .tx{opacity:.45}
+.tg{position:relative;width:44px;height:26px;flex:none}.tg input{opacity:0;width:0;height:0}.tg i{position:absolute;inset:0;background:#d4d4d8;border-radius:99px;transition:.2s}.tg i:after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s}
+.tg input:checked+i{background:var(--o)}.tg input:checked+i:after{inset-inline-start:21px}
+.edit{width:34px;height:34px;border-radius:10px;background:var(--bg);flex:none}
+.zero{color:var(--am);font-weight:800}
+/* sheet */
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:50;display:none;align-items:flex-end;justify-content:center}.ov.on{display:flex}
+.sheet{background:#fff;width:100%;max-width:760px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:16px 16px 28px}
+.sheet h3{margin:0 0 4px;font-size:18px}
+.og{border:1.5px solid var(--bd);border-radius:14px;padding:10px;margin-top:10px}
+.oc3{display:flex;gap:6px;margin-top:6px}.oc3 .inp{padding:9px}.oc3 .p{max-width:90px}.oc3 button{width:36px;flex:none;color:var(--rd);font-size:18px}
+#map{height:260px;border-radius:14px;overflow:hidden;margin-top:8px}
+.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%) translateY(20px);background:#18181b;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:.25s;z-index:60;pointer-events:none;max-width:90%}
+.toast.on{opacity:1;transform:translateX(-50%)}
+.bell{position:fixed;inset:0;z-index:70;background:rgba(14,147,132,.96);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:20px}
+.bell div{font-size:70px;animation:ring 1s infinite}@keyframes ring{25%{transform:rotate(15deg)}75%{transform:rotate(-15deg)}}
+.bell .btn{background:#fff;color:var(--od);font-size:17px;padding:14px 30px}
+</style>
+<style>
+body{max-width:1180px}
+.nav{max-width:1180px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:12px}
+.tile{background:#fff;border-radius:var(--r);box-shadow:var(--sh);padding:12px 14px}.tile b{display:block;font-size:22px}.tile small{color:var(--mut)}
+#lmap{height:380px;margin:12px;border-radius:var(--r);overflow:hidden;box-shadow:var(--sh);background:#e5e7eb}
+.pin{background:none;border:0}.pin div{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:15px;border:2px solid #fff;box-shadow:0 2px 6px #0005}
+.grid2{display:grid;grid-template-columns:1fr;gap:0}@media(min-width:900px){.grid2{grid-template-columns:1fr 1fr}}
+.filters{display:flex;gap:8px;margin:12px;flex-wrap:wrap;align-items:center}.filters .inp{flex:1;min-width:180px}
+.rr{display:flex;align-items:center;gap:10px;background:#fff;border-radius:14px;box-shadow:var(--sh);margin:8px 12px;padding:10px 12px}
+.rr img,.rr .ph{width:44px;height:44px;border-radius:10px;object-fit:cover;background:var(--bg);flex:none;display:grid;place-items:center}
+.rr .x{flex:1;min-width:0}.rr .x b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:4px}.tag{font-size:11.5px;font-weight:700;border-radius:99px;padding:2px 8px;background:var(--bg);color:var(--mut)}
+.tag.g{background:#dcfce7;color:#166534}.tag.r{background:#fee2e2;color:var(--rd)}.tag.a{background:#fef3c7;color:#92400e}.tag.t{background:var(--ol);color:var(--od)}
+.code{font-size:34px;font-weight:900;letter-spacing:4px;text-align:center;background:var(--ol);color:var(--od);border-radius:14px;padding:16px;margin:12px 0;direction:ltr;user-select:all}
+.dr{display:flex;align-items:center;gap:10px}.dot{width:10px;height:10px;border-radius:50%;background:#d4d4d8;flex:none}.dot.on{background:var(--gr)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="nav" id="nav" hidden></div>
+<div class="ov" id="ov"><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast"></div>
+<script>
+"use strict";
+const SB_URL='https://pjkgytjvjrynbmzmbjte.supabase.co',SB_KEY='sb_publishable_GnDl8QAD5iy7TRVtYEF9Tg_9w2nL9_o';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const num=v=>{const n=Number(v);return isFinite(n)?n:0};
+const money=v=>{v=Math.round(num(v)*1000)/1000;return v.toFixed(3).replace(/0$/,'')+' د.أ'};
+function toast(m){const e=$('#toast');e.textContent=m;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2400)}
+const clock=ms=>new Date(ms).toLocaleTimeString('ar-JO',{hour:'2-digit',minute:'2-digit'});
+const ago=ms=>{if(!ms)return '—';const m=Math.max(0,Math.round((Date.now()-ms)/60000));return m<1?'هسه':m<60?`قبل ${m} د`:m<1440?`قبل ${Math.floor(m/60)} س`:`قبل ${Math.floor(m/1440)} يوم`};
+const ERR={bad_code:'الكود غلط أو مستعمل',phone_taken:'الرقم مسجّل من قبل',bad_phone:'رقم الجوال لازم 10 أرقام ويبدأ بـ 07',weak_password:'كلمة السر لازم 10 أحرف أو أكثر',
+  invalid_credentials:'الرقم أو كلمة السر غلط',not_admin:'هاد الحساب مش حساب إدارة',has_job:'السائق معه طلب ثاني',bad_transition:'حالة الطلب ما بتسمح بهالإجراء',already_claimed:'المحل مفعّل من قبل',bad_amount:'المبلغ غلط',name_required:'اكتب الاسم'};
+const errMsg=e=>{const m=String(e&&e.message||'');return ERR[m]||(/Invalid login/i.test(m)?ERR.invalid_credentials:'صار خطأ: '+m)};
+/* ===== auth ===== */
+const AUTH_KEY='wasl_admin_auth';
+let session=JSON.parse(localStorage.getItem(AUTH_KEY)||'null');
+const saveSession=s=>{session=s;if(s)localStorage.setItem(AUTH_KEY,JSON.stringify(s));else localStorage.removeItem(AUTH_KEY)};
+async function authToken(grant,body){
+  const r=await fetch(`${SB_URL}/auth/v1/token?grant_type=${grant}`,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error_description||j.msg||j.message||'auth');
+  saveSession({access_token:j.access_token,refresh_token:j.refresh_token,expires_at:j.expires_at||Math.floor(Date.now()/1000)+(j.expires_in||3600)});
+}
+async function token(){if(!session)return null;if(session.expires_at*1000<Date.now()+60000){try{await authToken('refresh_token',{refresh_token:session.refresh_token})}catch(e){logout();throw e}}return session.access_token}
+async function rpc(fn,args){
+  const tk=await token();
+  const r=await fetch(`${SB_URL}/rest/v1/rpc/${fn}`,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json',...(tk?{Authorization:'Bearer '+tk}:{})},body:JSON.stringify(args||{})});
+  const j=await r.json().catch(()=>null);
+  if(!r.ok){const m=(j&&j.message)||('HTTP '+r.status);if(r.status===401||m==='not_admin')logout();throw new Error(m)}
+  return j;
+}
+function logout(){clearInterval(pollT);saveSession(null);showLogin()}
+function showLogin(mode){
+  mode=mode||'login';$('#nav').hidden=true;
+  $('#app').innerHTML=`<div class="auth"><div class="brand"><i>و</i>وصل — الإدارة</div><p class="muted" style="text-align:center;margin:0">لوحة الشركة</p>
+   <div class="seg"><button data-m="login" class="${mode==='login'?'on':''}">تسجيل دخول</button><button data-m="reg" class="${mode==='reg'?'on':''}">تفعيل حساب إدارة</button></div>
+   <div class="box" style="margin:12px 0">
+    ${mode==='reg'?`<label class="lb">كود الإدارة</label><input class="inp" id="code" dir="ltr" autocomplete="off" style="text-transform:uppercase;letter-spacing:2px">`:''}
+    <label class="lb">رقم الجوال</label><input class="inp" id="ph" dir="ltr" inputmode="tel" placeholder="07XXXXXXXX" autocomplete="username">
+    <label class="lb">كلمة السر</label><input class="inp" id="pw" type="password" dir="ltr" autocomplete="${mode==='reg'?'new-password':'current-password'}">
+    ${mode==='reg'?`<label class="lb">تأكيد كلمة السر</label><input class="inp" id="pw2" type="password" dir="ltr" autocomplete="new-password">`:''}
+    <div class="err" id="aerr"></div><button class="btn full" id="go" style="margin-top:14px">${mode==='reg'?'فعّل وادخل':'دخول'}</button></div></div>`;
+  $('.seg').onclick=e=>{const b=e.target.closest('[data-m]');if(b)showLogin(b.dataset.m)};
+  const go=async()=>{const ph=$('#ph').value.replace(/\D/g,''),pw=$('#pw').value,err=$('#aerr');err.textContent='';
+    if(!/^07\d{8}$/.test(ph))return err.textContent=ERR.bad_phone;
+    if(mode==='reg'){if(pw.length<10)return err.textContent=ERR.weak_password;if(pw!==$('#pw2').value)return err.textContent='كلمتين السر مش متطابقات'}
+    $('#go').disabled=true;
+    try{if(mode==='reg')await rpc('admin_register',{p_code:$('#code').value.trim(),p_phone:ph,p_password:pw});
+      await authToken('password',{email:'a'+ph+'@admin.wasl.app',password:pw});await start()}catch(e){err.textContent=errMsg(e);$('#go').disabled=false}};
+  $('#go').onclick=go;$('#app').querySelectorAll('input').forEach(i=>i.onkeydown=e=>{if(e.key==='Enter')go()});
+}
+/* ===== shell ===== */
+let OV=null,tab='dash',pollT=null,ORD=[],ordF='active',ordQ='',RST=[],rQ='',rF='',MAP=null,LAYER=null;
+const STL={placed:'جديد',preparing:'قيد التحضير',ready:'جاهز',picked_up:'مع السائق',on_the_way:'بالطريق',delivered:'تم التوصيل',cancelled:'ملغي'};
+async function start(){
+  $('#app').innerHTML=`<div class="empty" style="padding-top:35vh">⏳ جاري التحميل…</div>`;
+  try{OV=await rpc('admin_overview')}catch(e){if(session)$('#app').innerHTML=`<div class="empty" style="padding-top:30vh">${esc(errMsg(e))}<p><button class="btn" onclick="start()">إعادة المحاولة</button></p></div>`;return}
+  $('#nav').hidden=false;render();clearInterval(pollT);pollT=setInterval(poll,8000);
+}
+async function poll(){
+  if($('#ov.on')||document.activeElement?.matches('input,textarea,select'))return;
+  try{if(tab==='dash'){OV=await rpc('admin_overview');render()}else if(tab==='orders'){ORD=await rpc('admin_orders',{p_status:ordF,p_q:ordQ});render()}else if(tab==='drivers'){OV=await rpc('admin_overview');render()}}catch(e){}
+}
+function render(){
+  const act=OV?OV.active.length:0;
+  $('#nav').innerHTML=[['dash','📊','الرئيسية',0],['orders','🧾','الطلبات',act],['rests','🏪','المحلات',0],['drivers','🛵','السواقين',0]]
+    .map(([k,i,l,n])=>`<button data-t="${k}" class="${tab===k?'on':''}"><span>${i}</span>${l}${n?`<b>${n}</b>`:''}</button>`).join('');
+  $('#nav').onclick=async e=>{const b=e.target.closest('[data-t]');if(!b)return;tab=b.dataset.t;scrollTo(0,0);
+    if(tab==='orders')ORD=await rpc('admin_orders',{p_status:ordF,p_q:ordQ}).catch(()=>[]);
+    if(tab==='rests'&&!RST.length)RST=await rpc('admin_restaurants',{p_q:rQ,p_filter:rF}).catch(()=>[]);
+    if(tab==='dash'||tab==='drivers')OV=await rpc('admin_overview').catch(()=>OV);
+    render()};
+  const top=`<div class="top"><h1>وصل — لوحة الشركة<small>${esc(OV&&OV.me||'')}</small></h1><button class="ib" id="lo" title="خروج">🚪</button></div>`;
+  if(tab!=='dash'){MAP&&MAP.remove();MAP=null}
+  $('#app').innerHTML=top+(tab==='dash'?dashHTML():tab==='orders'?ordersHTML():tab==='rests'?restsHTML():driversHTML());
+  $('#lo').onclick=()=>confirmBox('تسجيل خروج؟','خروج',logout);
+  $('#app').onclick=onClick;$('#app').oninput=onInput;$('#app').onchange=onInput;
+  if(tab==='dash')drawLiveMap();
+}
+/* ===== dashboard ===== */
+function dashHTML(){
+  const t=OV.today,c=OV.counts;
+  return `<div class="tiles">
+    <div class="tile"><b>${t.orders}</b><small>طلبات اليوم</small></div><div class="tile"><b style="color:var(--am)">${t.active}</b><small>نشطة هسه</small></div>
+    <div class="tile"><b style="color:var(--gr)">${t.delivered}</b><small>تم توصيلها</small></div><div class="tile"><b style="color:var(--rd)">${t.cancelled}</b><small>ملغية</small></div>
+    <div class="tile"><b>${money(t.sales)}</b><small>مبيعات المحلات</small></div><div class="tile"><b style="color:var(--od)">${money(t.commission)}</b><small>دخل الشركة (عمولة + خدمة)</small></div>
+    <div class="tile"><b>${c.activated}<small style="font-size:13px"> / ${c.restaurants}</small></b><small>محلات مفعّلة (${c.open} مفتوح)</small></div>
+    <div class="tile"><b>${c.online}<small style="font-size:13px"> / ${c.drivers}</small></b><small>سواقين متاحين</small></div></div>
+   ${OV.demo_today?`<p class="muted" style="margin:0 16px">+ ${OV.demo_today} طلب تجريبي اليوم من محلات غير مفعّلة (مش محسوبة فوق).</p>`:''}
+   <div id="lmap"></div>
+   <p class="muted" style="margin:-4px 16px 0">🍽️ محل · 🏠 زبون · 🛵 سائق (أخضر متاح، رمادي آخر موقع قديم)</p>
+   <h2>الطلبات النشطة <small>${OV.active.length}</small></h2>
+   <div class="grid2">${OV.active.length?OV.active.map(orderCard).join(''):'<div class="empty"><div>✅</div>ما في طلبات نشطة</div>'}</div>`;
+}
+function drawLiveMap(){
+  loadLeaflet().then(()=>{
+    if(!$('#lmap'))return;
+    MAP&&MAP.remove();MAP=L.map('lmap',{zoomControl:true}).setView([32.5556,35.85],13);
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{subdomains:'abcd',maxZoom:19,attribution:'© OpenStreetMap © CARTO'}).addTo(MAP);
+    MAP.attributionControl.setPrefix('');
+    const pin=(e,bg)=>L.divIcon({className:'pin',html:`<div style="background:${bg}">${e}</div>`,iconSize:[30,30],iconAnchor:[15,15]});
+    const pts=[];
+    OV.active.forEach(o=>{const r=o.r.lat?[o.r.lat,o.r.lng]:null,c=o.ll;
+      if(r){L.marker(r,{icon:pin('🍽️','#fff')}).bindTooltip(esc(o.r.n)+' · #'+o.id).addTo(MAP);pts.push(r)}
+      if(c){L.marker(c,{icon:pin('🏠','#0e9384')}).bindTooltip('#'+o.id+' · '+(STL[o.status]||'')).addTo(MAP);pts.push(c)}
+      if(r&&c)L.polyline([r,c],{color:'#0e9384',weight:3,opacity:.5,dashArray:'6 6'}).addTo(MAP)});
+    OV.drivers.filter(d=>d.lat&&d.active).forEach(d=>{const fresh=d.online&&Date.now()-d.loc_at<180000;
+      L.marker([d.lat,d.lng],{icon:pin('🛵',fresh?'#16a34a':'#a1a1aa'),zIndexOffset:1000}).bindTooltip(esc(d.name)+(d.job?' · #'+d.job:'')+' · '+ago(d.loc_at)).addTo(MAP);if(fresh)pts.push([d.lat,d.lng])});
+    if(pts.length)MAP.fitBounds(L.latLngBounds(pts).pad(.3),{maxZoom:15});
+  }).catch(()=>{const m=$('#lmap');if(m)m.innerHTML='<div class="empty">تعذّر تحميل الخريطة</div>'});
+}
+/* ===== orders ===== */
+function orderCard(o){
+  const live=!['delivered','cancelled'].includes(o.status);
+  const canAssign=['preparing','ready'].includes(o.status)&&!o.demo;
+  return `<div class="oc ${o.status}"><div class="oh"><b>#${esc(o.id)}</b><span class="pill ${o.status}">${STL[o.status]||o.status}</span>${o.demo?'<span class="tag">تجريبي</span>':''}<span class="sp"></span><span class="muted">${clock(o.at)} · ${ago(o.at)}</span></div>
+   <div class="dr"><b>🍽️ ${esc(o.r.n)}</b>${o.r.phone?` <a class="muted" href="tel:${esc(o.r.phone)}" dir="ltr">${esc(o.r.phone)}</a>`:''}</div>
+   <div class="meta">${o.items.map(i=>`${i.q}× ${esc(i.n)}${i.o?' ('+esc(i.o)+')':''}`).join('، ')}<br>
+    <b style="color:var(--tx)">${money(o.total)}</b> · ${o.pay==='cash'?'💵 كاش':'💳 بطاقة'} · 📞 <a href="tel:${esc(o.phone)}" dir="ltr">${esc(o.phone)}</a><br>🏠 ${esc(o.area||'')} — ${esc(o.addr)}<br>
+    🛵 ${o.driver?`${esc(o.driver)}${o.drv_phone?` · <a href="tel:${esc(o.drv_phone)}" dir="ltr">${esc(o.drv_phone)}</a>`:''}${o.arrived?' · وصل المحل':''}`:o.demo?'—':'بدون سائق'}
+    ${o.status==='cancelled'&&o.reason?`<br><span style="color:var(--rd)">${o.by==='admin'?'ألغته الإدارة':'رفض المحل'}: ${esc(o.reason)}</span>`:''}</div>
+   ${live?`<div class="acts">${canAssign?`<button class="btn ghost" data-as="${o.id}">${o.driver?'تغيير السائق':'تعيين سائق'}</button>`:''}${!o.demo?`<button class="btn gray" data-dl="${o.id}">✔ تم التوصيل</button>`:''}<button class="btn red" data-cx="${o.id}">إلغاء</button></div>`:''}</div>`;
+}
+function ordersHTML(){
+  const F=[['active','النشطة'],['placed','جديدة'],['preparing','قيد التحضير'],['ready','جاهزة'],['on_the_way','بالطريق'],['delivered','تم التوصيل'],['cancelled','ملغية'],['','الكل']];
+  return `<div class="filters"><input class="inp" id="oq" type="search" placeholder="🔍 رقم طلب، جوال زبون، أو اسم محل" value="${esc(ordQ)}"></div>
+   <div class="chips" style="margin:0 12px" id="of">${F.map(([k,l])=>`<button data-of="${k}" class="${ordF===k?'on':''}">${l}</button>`).join('')}</div>
+   <div class="grid2">${ORD.length?ORD.map(orderCard).join(''):'<div class="empty"><div>🧾</div>ما في طلبات</div>'}</div>`;
+}
+function findOrder(code){return ORD.find(o=>o.id===code)||(OV&&OV.active.find(o=>o.id===code))}
+async function refreshAfter(){if(tab==='orders')ORD=await rpc('admin_orders',{p_status:ordF,p_q:ordQ});OV=await rpc('admin_overview');render()}
+function assignSheet(o){
+  const dist=(a,b)=>!a||!b||a[0]==null||b[0]==null?null:Math.hypot(a[0]-b[0],(a[1]-b[1])*.84)*111;
+  const list=OV.drivers.filter(d=>d.active&&(!d.job||d.job===o.id)).map(d=>({...d,dk:dist([d.lat,d.lng],[o.r.lat,o.r.lng])})).sort((a,b)=>(b.online-a.online)||((a.dk??99)-(b.dk??99)));
+  $('#sheet').innerHTML=`<h3>تعيين سائق للطلب #${esc(o.id)}</h3><p class="muted">مرتّبين: المتاحين أول، والأقرب للمحل${o.r.lat?'':' (المحل ما حدد موقعه)'}.</p>
+   ${list.length?list.map(d=>`<div class="rr" style="margin:8px 0"><span class="dot ${d.online?'on':''}"></span><div class="x"><b>${esc(d.name)}</b><span class="muted">${d.online?'متاح':'غير متاح'}${d.dk!=null?' · '+d.dk.toFixed(1)+' كم عن المحل':''} · آخر موقع ${ago(d.loc_at)}</span></div><button class="btn" data-pick="${d.id}" style="flex:none">${d.job===o.id?'الحالي':'عيّن'}</button></div>`).join(''):'<div class="empty">ما في سواقين بدون طلبات</div>'}
+   <div class="acts">${o.driver?`<button class="btn red" id="un">شيل السائق</button>`:''}<button class="btn gray" onclick="closeSheet()">رجوع</button></div>`;
+  $('#sheet').onclick=async e=>{const p=e.target.closest('[data-pick]');if(p){try{await rpc('admin_order_action',{p_code:o.id,p_action:'assign',p_driver:p.dataset.pick});closeSheet();toast('تم تعيين السائق');refreshAfter()}catch(err){toast(errMsg(err))}}
+    if(e.target.closest('#un')){try{await rpc('admin_order_action',{p_code:o.id,p_action:'unassign'});closeSheet();toast('رجع الطلب متاح للسواقين');refreshAfter()}catch(err){toast(errMsg(err))}}};
+  openSheet();
+}
+function cancelSheet(o){
+  $('#sheet').innerHTML=`<h3>إلغاء الطلب #${esc(o.id)}</h3><p class="muted">الزبون والمحل والسائق بيشوفوا الإلغاء. اكتب سبب واضح للزبون.</p>
+   <input class="inp" id="cr" value="ألغته إدارة وصل" maxlength="200"><div class="acts" style="margin-top:14px"><button class="btn gray" onclick="closeSheet()">رجوع</button><button class="btn red" id="ok">إلغاء الطلب</button></div>`;
+  $('#sheet').onclick=null;$('#ok').onclick=async()=>{try{await rpc('admin_order_action',{p_code:o.id,p_action:'cancel',p_reason:$('#cr').value});closeSheet();toast('تم الإلغاء');refreshAfter()}catch(e){toast(errMsg(e))}};openSheet();
+}
+/* ===== restaurants ===== */
+function restsHTML(){
+  const F=[['','الكل'],['activated','مفعّلة'],['inactive','غير مفعّلة'],['hidden','مخفية']];
+  return `<div class="filters"><input class="inp" id="rq" type="search" placeholder="🔍 اسم المحل أو رقمه" value="${esc(rQ)}"></div>
+   <div class="chips" style="margin:0 12px" id="rf">${F.map(([k,l])=>`<button data-rf="${k}" class="${rF===k?'on':''}">${l}</button>`).join('')}</div>
+   <p class="muted" style="margin:8px 16px">بيطلع أول 120 نتيجة — المفعّلة أول. الأرقام لآخر 7 أيام (طلبات حقيقية بس).</p>
+   ${RST.map(r=>`<div class="rr">${r.logo?`<img src="${esc(r.logo)}" alt="" loading="lazy" onerror="this.remove()">`:'<div class="ph">🏪</div>'}
+    <div class="x"><b>${esc(r.n)}</b><span class="muted">${esc(r.a||'')} · #${r.b} · توصيل ${money(r.fee)} · عمولة ${num(r.commission)}%</span>
+     <div class="tags">${r.activated?'<span class="tag g">مفعّل</span>':r.code_pending?'<span class="tag a">كود مرسل</span>':'<span class="tag">غير مفعّل</span>'}${r.activated?(r.open?'<span class="tag t">مفتوح</span>':'<span class="tag r">مسكّر</span>'):''}${r.active?'':'<span class="tag r">مخفي</span>'}${r.activated&&!r.has_ll?'<span class="tag a">بدون موقع</span>':''}${r.zero?`<span class="tag a">${r.zero} بدون سعر</span>`:''}${r.week_orders?`<span class="tag t">${r.week_orders} طلب · ${money(r.week_sales)} · مستحق ${money(r.week_due)}</span>`:''}</div></div>
+    <button class="btn ghost" data-re="${r.b}" style="flex:none">إدارة</button></div>`).join('')||'<div class="empty">ما في نتائج</div>'}`;
+}
+function restSheet(r){
+  $('#sheet').innerHTML=`<h3>${esc(r.n)}</h3><p class="muted">#${r.b} · ${esc(r.a||'')}${r.phone?` · 📞 <a href="tel:${esc(r.phone)}" dir="ltr">${esc(r.phone)}</a>`:''}</p>
+   <div class="row"><div><label class="lb">رسوم التوصيل (د.أ)</label><input class="inp" id="rfee" inputmode="decimal" dir="ltr" value="${num(r.fee)}"></div>
+    <div><label class="lb">عمولة الشركة %</label><input class="inp" id="rcom" inputmode="decimal" dir="ltr" value="${num(r.commission)}"></div></div>
+   <label class="lb"><input type="checkbox" id="ract" ${r.active?'checked':''}> ظاهر للزبائن</label>
+   <button class="btn full" id="rsave" style="margin-top:10px">حفظ</button>
+   <div class="box" style="margin:14px 0 0;background:var(--bg);box-shadow:none">
+    ${r.activated?`<b>المحل مفعّل ✅</b><p class="muted">صاحب المحل بيدخل على /store برقمه وكلمة سره.</p><button class="btn red full" id="unl">فك ربط الحساب (لو انسرق أو تغيّر صاحب المحل)</button>`
+     :`<b>تفعيل المحل</b><p class="muted">بتعمل كود وبتبعته لصاحب المحل. بيفتح /store ← «تفعيل محل جديد». الكود لمرة وحدة${r.code_pending?'، وعمل كود جديد بيلغي القديم':''}.</p><button class="btn full" id="gen">🔑 ${r.code_pending?'عمل كود جديد':'عمل كود تفعيل'}</button><div id="codeOut"></div>`}
+   </div><div class="acts" style="margin-top:12px"><button class="btn gray" onclick="closeSheet()">رجوع</button></div>`;
+  $('#sheet').onclick=null;
+  $('#rsave').onclick=async()=>{try{const n=await rpc('admin_restaurant_update',{p_id:r.b,p:{fee:num($('#rfee').value),commission:num($('#rcom').value),active:$('#ract').checked}});Object.assign(r,n);closeSheet();render();toast('تم الحفظ')}catch(e){toast(errMsg(e))}};
+  if($('#gen'))$('#gen').onclick=async()=>{try{const c=await rpc('admin_store_code',{p_id:r.b});r.code_pending=true;const url=location.origin+'/store';
+    const msg=`أهلاً، هاد كود تفعيل محل «${r.n}» على وصل: ${c}\nادخل على ${url} واختار «تفعيل محل جديد».`;
+    $('#codeOut').innerHTML=`<div class="code">${esc(c)}</div><div class="acts"><button class="btn ghost" id="cp">نسخ الرسالة</button><a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(msg)}">إرسال واتساب</a></div><p class="muted">الكود ما بينحفظ عنا مقروء — انسخه هسه.</p>`;
+    $('#cp').onclick=()=>navigator.clipboard?.writeText(msg).then(()=>toast('انسخت')) }catch(e){toast(errMsg(e))}};
+  if($('#unl'))$('#unl').onclick=()=>confirmBox(`فك ربط حساب «${r.n}»؟ صاحب المحل ما رح يقدر يدخل لحد ما تعطيه كود جديد.`,'فك الربط',async()=>{try{await rpc('admin_store_unlink',{p_id:r.b});r.activated=false;render();toast('انفك الربط')}catch(e){toast(errMsg(e))}});
+  openSheet();
+}
+/* ===== drivers ===== */
+function driversHTML(){
+  const D=OV.drivers;
+  return `<div class="filters"><button class="btn" id="newDrv">+ سائق جديد (كود تفعيل)</button><span class="muted">${OV.counts.online} متاح من ${OV.counts.drivers}</span></div>
+   ${D.length?D.map(d=>`<div class="rr"><span class="dot ${d.online&&d.active?'on':''}"></span><div class="x"><b>${esc(d.name)}</b><span class="muted"><a href="tel:${esc(d.phone)}" dir="ltr">${esc(d.phone)}</a> · آخر موقع ${ago(d.loc_at)}</span>
+     <div class="tags">${!d.active?'<span class="tag r">موقوف</span>':d.online?'<span class="tag g">متاح</span>':'<span class="tag">غير متاح</span>'}${d.job?`<span class="tag t">معه طلب #${esc(d.job)}</span>`:''}<span class="tag">${d.today} توصيلة اليوم</span>${num(d.cash)>0?`<span class="tag a">كاش معه ${money(d.cash)}</span>`:''}</div></div>
+     <button class="btn ghost" data-dv="${d.id}" style="flex:none">إدارة</button></div>`).join(''):'<div class="empty"><div>🛵</div>ما في سواقين لسا — اعمل كود لأول سائق</div>'}`;
+}
+function newDriverSheet(){
+  $('#sheet').innerHTML=`<h3>سائق جديد</h3><label class="lb">اسم السائق</label><input class="inp" id="dn" placeholder="مثلاً: أحمد محمد"><div id="codeOut"></div>
+   <div class="acts" style="margin-top:12px"><button class="btn gray" onclick="closeSheet()">رجوع</button><button class="btn" id="ok">🔑 عمل كود</button></div>`;
+  $('#sheet').onclick=null;
+  $('#ok').onclick=async()=>{try{const nm=$('#dn').value.trim();const c=await rpc('admin_driver_code',{p_name:nm});const url=location.origin+'/driver';
+    const msg=`أهلاً ${nm}، هاد كود تفعيل حسابك كسائق على وصل: ${c}\nادخل على ${url} واختار «تفعيل حساب جديد».`;
+    $('#codeOut').innerHTML=`<div class="code">${esc(c)}</div><div class="acts"><button class="btn ghost" id="cp">نسخ الرسالة</button><a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(msg)}">إرسال واتساب</a></div>`;
+    $('#ok').remove();$('#cp').onclick=()=>navigator.clipboard?.writeText(msg).then(()=>toast('انسخت'))}catch(e){toast(errMsg(e))}};
+  openSheet();
+}
+function driverSheet(d){
+  $('#sheet').innerHTML=`<h3>${esc(d.name)}</h3><p class="muted"><a href="tel:${esc(d.phone)}" dir="ltr">${esc(d.phone)}</a> · ${d.today} توصيلة اليوم</p>
+   <div class="box" style="margin:10px 0;background:var(--bg);box-shadow:none"><b>الكاش اللي معه: ${money(d.cash)}</b><p class="muted">لما يسلّمك المصاري سجّل المبلغ هون.</p>
+    <div class="row"><input class="inp" id="amt" inputmode="decimal" dir="ltr" value="${num(d.cash)>0?num(d.cash):''}" placeholder="المبلغ"><button class="btn" id="settle" style="flex:none">سجّل استلام</button></div></div>
+   <div class="acts"><button class="btn ${d.active?'red':''}" id="tg">${d.active?'إيقاف السائق':'إعادة تفعيل'}</button><button class="btn gray" onclick="closeSheet()">رجوع</button></div>`;
+  $('#sheet').onclick=null;
+  $('#settle').onclick=async()=>{try{const left=await rpc('admin_driver_settle',{p_id:d.id,p_amount:num($('#amt').value)});closeSheet();toast('انسجّل — باقي معه '+money(left));OV=await rpc('admin_overview');render()}catch(e){toast(errMsg(e))}};
+  $('#tg').onclick=async()=>{try{await rpc('admin_driver_update',{p_id:d.id,p:{active:!d.active}});closeSheet();toast(d.active?'السائق موقوف':'رجع السائق');OV=await rpc('admin_overview');render()}catch(e){toast(errMsg(e))}};
+  openSheet();
+}
+/* ===== events ===== */
+async function onClick(e){
+  const g=s=>e.target.closest(s);let b;
+  if(b=g('[data-as]'))return assignSheet(findOrder(b.dataset.as));
+  if(b=g('[data-cx]'))return cancelSheet(findOrder(b.dataset.cx));
+  if(b=g('[data-dl]')){const o=findOrder(b.dataset.dl);return confirmBox(`تعليم الطلب #${o.id} «تم التوصيل»؟`,'نعم',async()=>{try{await rpc('admin_order_action',{p_code:o.id,p_action:'delivered'});toast('تم');refreshAfter()}catch(err){toast(errMsg(err))}})}
+  if(b=g('[data-of]')){ordF=b.dataset.of;ORD=await rpc('admin_orders',{p_status:ordF,p_q:ordQ}).catch(()=>[]);return render()}
+  if(b=g('[data-rf]')){rF=b.dataset.rf;RST=await rpc('admin_restaurants',{p_q:rQ,p_filter:rF}).catch(()=>[]);return render()}
+  if(b=g('[data-re]'))return restSheet(RST.find(r=>r.b===+b.dataset.re));
+  if(g('#newDrv'))return newDriverSheet();
+  if(b=g('[data-dv]'))return driverSheet(OV.drivers.find(d=>d.id===b.dataset.dv));
+}
+let deb;
+function onInput(e){
+  const id=e.target.id;if(id!=='oq'&&id!=='rq')return;clearTimeout(deb);
+  deb=setTimeout(async()=>{const v=e.target.value;
+    if(id==='oq'){ordQ=v;ORD=await rpc('admin_orders',{p_status:ordF,p_q:ordQ}).catch(()=>[])}else{rQ=v;RST=await rpc('admin_restaurants',{p_q:rQ,p_filter:rF}).catch(()=>[])}
+    render();const i=$('#'+id);i.focus();i.setSelectionRange(v.length,v.length)},350);
+}
+let LP=null;
+function loadLeaflet(){if(window.L&&L.map)return Promise.resolve();if(LP)return LP;
+  LP=new Promise((res,rej)=>{const c=document.createElement('link');c.rel='stylesheet';c.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';document.head.appendChild(c);
+    const s=document.createElement('script');s.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';s.onload=()=>res();s.onerror=()=>{LP=null;rej()};document.head.appendChild(s)});return LP}
+function openSheet(){$('#ov').classList.add('on')}
+function closeSheet(){$('#ov').classList.remove('on')}
+$('#ov').onclick=e=>{if(e.target.id==='ov')closeSheet()};
+function confirmBox(msg,ok,fn){$('#sheet').onclick=null;$('#sheet').innerHTML=`<p style="font-weight:800;line-height:1.7;font-size:16px">${esc(msg)}</p><div class="acts"><button class="btn gray" onclick="closeSheet()">لا</button><button class="btn red" id="cy">${esc(ok)}</button></div>`;
+  $('#cy').onclick=()=>{closeSheet();fn()};openSheet()}
+if(session)start();else showLogin();
+</script>
+</body>
+</html>
