@@ -296,7 +296,7 @@ const fmt=v=>{v=Math.round(num(v)*1000)/1000;let s=v.toFixed(3).replace(/0+$/,''
 const money=v=>`${fmt(v)} ${t('jod')}`;
 const norm=s=>String(s||'').toLowerCase().replace(/[ً-ْـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/ؤ/g,'و').replace(/ئ/g,'ي');
 function hash(n){n=(n^61)^(n>>>16);n=n+(n<<3);n=n^(n>>>4);n=Math.imul(n,0x27d4eb2d);n=n^(n>>>15);return n>>>0}
-try{localStorage.removeItem('wasl_rest')}catch(e){}
+try{localStorage.removeItem('wasl_rest');localStorage.removeItem('wasl_rest2')}catch(e){}
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 function toast(m){const e=$('#toast');e.textContent=m;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),1800)}
 const imgErr=`onerror="this.remove()"`;
@@ -768,8 +768,8 @@ window.addEventListener('hashchange',route);
 setInterval(()=>{syncOrders().then(()=>{if(document.querySelector('#v-orders.on'))renderOrders();renderNav()})},4000);
 async function boot(){
   applyLang();
-  const home=$('#v-home'),cached=store.get('wasl_rest2',null);
-  const fresh=rpc('list_restaurants').then(l=>{store.set('wasl_rest2',l);return l});
+  const home=$('#v-home'),cached=store.get('wasl_rest3',null);
+  const fresh=rpc('list_restaurants').then(l=>{store.set('wasl_rest3',l);return l});
   if(cached&&cached.length){prepData(cached);route();fresh.then(l=>l.forEach(x=>{const r=BY[x.b];if(r){r.open=x.open;r.lat=x.lat;r.lng=x.lng}})).catch(()=>{})} // instant start; the fresh list is used next time
   else{home.classList.add('on');home.innerHTML=`<div class="empty" style="padding-top:30vh"><div class="spin"></div>${t('loading')}</div>`;
     try{prepData(await fresh);route()}catch(e){home.innerHTML=`<div class="empty" style="padding-top:30vh"><div>📡</div><b>${t('netErr')}</b><p><button class="btn" onclick="location.reload()">${t('retry')}</button></p></div>`}}
