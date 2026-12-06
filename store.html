@@ -82,6 +82,8 @@ h2 small{background:var(--ol);color:var(--od);border-radius:99px;padding:1px 9px
 .rpick.on{border-color:var(--o);background:var(--ol)}.rpick:disabled{opacity:.45}.rpick img,.rpick i{width:36px;height:36px;border-radius:9px;object-fit:cover;flex:none;display:grid;place-items:center;font-style:normal;background:var(--bg)}
 .rpick span{min-width:0}.rpick b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rpick small{color:var(--mut)}
 .lrow{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px dashed #e4e4e7;font-size:14px}.lrow:last-child{border:0}.lrow.big{font-size:16px;font-weight:800}
+.ipk{display:flex;gap:12px;align-items:center}.ipv{width:96px;height:96px;border-radius:14px;background:var(--bg);overflow:hidden;display:grid;place-items:center;flex:none;font-size:30px}
+.ipv.wide{width:150px;height:84px}.ipv img{width:100%;height:100%;object-fit:cover}.ipb{display:flex;flex-direction:column;gap:6px;align-items:flex-start}.ipb .btn{padding:8px 12px}
 </style>
 </head>
 <body>
@@ -332,7 +334,7 @@ function itemSheet(it,secId){
      <div class="row"><div><label class="lb">السعر (د.أ)</label><input class="inp" id="p" inputmode="decimal" dir="ltr" value="${it&&num(it.p)?num(it.p):''}" placeholder="0.00"></div>
       <div><label class="lb">السعر قبل الخصم</label><input class="inp" id="old" inputmode="decimal" dir="ltr" value="${it&&it.old?num(it.old):''}" placeholder="اختياري"></div></div>
      <label class="lb">القسم</label><select class="inp" id="sec">${ST.menu.map(s=>`<option value="${s.id}" ${s.id===secId?'selected':''}>${esc(s.s)}</option>`).join('')}</select>
-     <label class="lb">رابط الصورة</label><input class="inp" id="img" dir="ltr" value="${esc(it&&it.img?(it.img[0]==='/'?location.origin+it.img:it.img):'')}" placeholder="https://…">
+     <label class="lb">صورة الصنف</label>${imgPicker('img',it&&it.img,'🍽️')}
      <label class="lb">الأحجام والخيارات</label>
      <p class="muted" style="margin:0 2px">مثلاً كيكة: مجموعة «الحجم» وفيها «8 أشخاص» بسعر 18 و«12 شخص» بسعر 25. إذا الصنف سعره حسب الحجم خلّي السعر فوق فاضي (0) وحط سعر كل حجم كامل. إذا في سعر فوق، سعر الخيار بينضاف عليه.</p>
      <div id="groups">${G.map((g,gi)=>`<div class="og"><div class="row"><input class="inp" data-g="${gi}" data-f="g" value="${esc(g.g)}" placeholder="اسم المجموعة (مثلاً: الحجم)">
@@ -352,10 +354,10 @@ function itemSheet(it,secId){
       if(dc){const[a,b]=dc.dataset.dc.split('.').map(Number);G[a].c.splice(b,1);if(!G[a].c.length)G.splice(a,1)}
       if(dg)G.splice(+dg.dataset.dg,1);
       draw()};
-    $('#ok').onclick=save;
+    $('#ok').onclick=save;bindPicker('img',900);
     if(!isNew)$('#del').onclick=()=>confirmBox(`حذف «${it.n}»؟`,'احذف',async()=>{try{ST=await rpc('store_delete_item',{p_id:it.id});render();toast('تم الحذف')}catch(e){toast(errMsg(e))}});
   };
-  let F={};const keepFields=()=>{F={n:$('#n').value,ne:$('#ne').value,d:$('#d').value,p:$('#p').value,old:$('#old').value,sec:$('#sec').value,img:$('#img').value.trim().replace(location.origin+'/img/','/img/')};it=Object.assign({},it||{},{n:F.n,n_en:F.ne,d:F.d,p:F.p,old:F.old,img:F.img});secId=+F.sec};
+  let F={};const keepFields=()=>{F={n:$('#n').value,ne:$('#ne').value,d:$('#d').value,p:$('#p').value,old:$('#old').value,sec:$('#sec').value,img:$('#img').value};it=Object.assign({},it||{},{n:F.n,n_en:F.ne,d:F.d,p:F.p,old:F.old,img:F.img});secId=+F.sec};
   async function save(){
     keepFields();const err=$('#ierr');err.textContent='';
     const opts=G.map(g=>({g:(g.g||'').trim(),req:g.req!==false,c:g.c.filter(c=>(c.n||'').trim()).map(c=>({n:c.n.trim(),p:num(c.p)}))})).filter(g=>g.g&&g.c.length);
@@ -368,9 +370,46 @@ function itemSheet(it,secId){
   }
   draw();openSheet();
 }
+/* ================= image upload ================= */
+function imgPicker(id,url,ph,wide){
+  return `<div class="ipk"><div class="ipv${wide?' wide':''}" id="${id}V">${url?`<img src="${esc(url)}" alt="">`:`<span>${ph}</span>`}</div>
+   <div class="ipb"><button type="button" class="btn ghost" id="${id}P">📷 ${url?'غيّر الصورة':'اختار صورة'}</button>${url?`<button type="button" class="btn gray" id="${id}R">شيل الصورة</button>`:''}<small class="muted" id="${id}S"></small></div>
+   <input type="file" id="${id}F" accept="image/*" hidden><input type="hidden" id="${id}" value="${esc(url||'')}"></div>`;
+}
+function bindPicker(id,maxW,onDone,noRemove){
+  const P=$('#'+id+'P'),F=$('#'+id+'F'),R=$('#'+id+'R'),S=$('#'+id+'S'),V=$('#'+id+'V'),H=$('#'+id);if(!P)return;
+  if(R&&noRemove)R.remove();
+  P.onclick=()=>F.click();
+  if(R)R.onclick=()=>{H.value='';V.innerHTML='<span>🍽️</span>';R.remove();P.textContent='📷 اختار صورة'};
+  F.onchange=async()=>{const f=F.files&&F.files[0];F.value='';if(!f)return;
+    if(!/^image\//.test(f.type)&&!/\.(heic|heif)$/i.test(f.name))return toast('اختار ملف صورة');
+    P.disabled=true;S.textContent='⏳ جاري الرفع…';const loc=URL.createObjectURL(f);V.innerHTML=`<img src="${loc}" alt="" onerror="this.remove()">`;
+    try{const u=await uploadImg(f,maxW);H.value=u;P.textContent='📷 غيّر الصورة';S.textContent='✔ انرفعت';if(onDone)await onDone(u)}
+    catch(e){S.textContent='';V.innerHTML=H.value?`<img src="${esc(H.value)}" alt="">`:'<span>🍽️</span>';toast(e.message==='bad_image'?'ما قدرنا نقرأ الصورة — جرّب صورة ثانية (JPG أو PNG)':'فشل رفع الصورة: '+e.message)}
+    finally{P.disabled=false}};
+}
+async function uploadImg(file,maxW){
+  let bmp;
+  try{bmp=await createImageBitmap(file,{imageOrientation:'from-image'})}catch(e){
+    bmp=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>rej(new Error('bad_image'));i.src=URL.createObjectURL(file)})}
+  const w0=bmp.width,h0=bmp.height;if(!w0||!h0)throw new Error('bad_image');
+  const k=Math.min(1,maxW/w0,(maxW*2)/h0),c=document.createElement('canvas');c.width=Math.round(w0*k);c.height=Math.round(h0*k);
+  const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(bmp,0,0,c.width,c.height);
+  let blob=await new Promise(r=>c.toBlob(r,'image/webp',.78)),ext='webp';
+  if(!blob||blob.type!=='image/webp'){blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.82));ext='jpg'}
+  if(!blob)throw new Error('bad_image');
+  const rnd=Array.from(crypto.getRandomValues(new Uint8Array(10)),b=>b.toString(16).padStart(2,'0')).join('');
+  const name=`s_${ST.b}_${rnd}.${ext}`,tk=await token();
+  const r=await fetch(`${SB_URL}/storage/v1/object/media/${name}`,{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+tk,'Content-Type':blob.type,'cache-control':'max-age=31536000'},body:blob});
+  if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error(j.message||j.error||('HTTP '+r.status))}
+  return '/i/'+name;
+}
 /* ================= settings ================= */
 function settingsHTML(){
-  return `<div class="box"><label class="lb" style="margin-top:0">وقت التوصيل المتوقع (دقيقة)</label><input class="inp" id="st" inputmode="numeric" dir="ltr" value="${ST.t}">
+  return `<div class="box"><b>صور المحل</b><p class="muted" style="margin:4px 0 0">بتنحفظ أول ما تختار الصورة.</p>
+   <label class="lb">الشعار (لوقو)</label>${imgPicker('slogo',ST.logo,'🏪')}
+   <label class="lb">صورة الغلاف</label>${imgPicker('scover',ST.cover,'🖼️',true)}</div>
+   <div class="box"><label class="lb" style="margin-top:0">وقت التوصيل المتوقع (دقيقة)</label><input class="inp" id="st" inputmode="numeric" dir="ltr" value="${ST.t}">
    <label class="lb">الحد الأدنى للطلب (د.أ)</label><input class="inp" id="smin" inputmode="decimal" dir="ltr" value="${num(ST.min)}">
    <label class="lb">هاتف المحل</label><input class="inp" id="sph" inputmode="tel" dir="ltr" value="${esc(ST.phone||'')}">
    <label class="lb">العنوان</label><input class="inp" id="sad" value="${esc(ST.ad||'')}">
@@ -382,6 +421,8 @@ function settingsHTML(){
 }
 let LL=null;
 function bindSettings(){
+  bindPicker('slogo',400,async u=>{try{ST=await rpc('store_update',{p:{logo:u}});toast('انحفظ الشعار ✔')}catch(e){toast(errMsg(e))}},true);
+  bindPicker('scover',1200,async u=>{try{ST=await rpc('store_update',{p:{cover:u}});toast('انحفظت صورة الغلاف ✔')}catch(e){toast(errMsg(e))}},true);
   LL=ST.lat?[ST.lat,ST.lng]:null;const showLL=()=>$('#ll').textContent=LL?`${LL[0].toFixed(5)}, ${LL[1].toFixed(5)}`:'ما في موقع محدد لسا';showLL();
   loadLeaflet().then(()=>{const c=LL||[32.5556,35.85];const m=L.map('map',{zoomControl:true}).setView(c,LL?17:13);
     L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{subdomains:'abcd',maxZoom:19,attribution:'© OpenStreetMap © CARTO'}).addTo(m);
