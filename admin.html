@@ -95,6 +95,7 @@ body{max-width:1180px}
 .tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:4px}.tag{font-size:11.5px;font-weight:700;border-radius:99px;padding:2px 8px;background:var(--bg);color:var(--mut)}
 .tag.g{background:#dcfce7;color:#166534}.tag.r{background:#fee2e2;color:var(--rd)}.tag.a{background:#fef3c7;color:#92400e}.tag.t{background:var(--ol);color:var(--od)}
 .code{font-size:34px;font-weight:900;letter-spacing:4px;text-align:center;background:var(--ol);color:var(--od);border-radius:14px;padding:16px;margin:12px 0;direction:ltr;user-select:all}
+.lrow{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px dashed #e4e4e7;font-size:14px}.lrow:last-child{border:0}.lrow.big{font-size:16px;font-weight:800}
 .dr{display:flex;align-items:center;gap:10px}.dot{width:10px;height:10px;border-radius:50%;background:#d4d4d8;flex:none}.dot.on{background:var(--gr)}
 </style>
 </head>
@@ -167,16 +168,17 @@ async function poll(){
 }
 function render(){
   const act=OV?OV.active.length:0;
-  $('#nav').innerHTML=[['dash','📊','الرئيسية',0],['orders','🧾','الطلبات',act],['rests','🏪','المحلات',0],['drivers','🛵','السواقين',0]]
+  $('#nav').innerHTML=[['dash','📊','الرئيسية',0],['orders','🧾','الطلبات',act],['rests','🏪','المحلات',0],['drivers','🛵','السواقين',0],['acc','💰','الحسابات',0]]
     .map(([k,i,l,n])=>`<button data-t="${k}" class="${tab===k?'on':''}"><span>${i}</span>${l}${n?`<b>${n}</b>`:''}</button>`).join('');
   $('#nav').onclick=async e=>{const b=e.target.closest('[data-t]');if(!b)return;tab=b.dataset.t;scrollTo(0,0);
     if(tab==='orders')ORD=await rpc('admin_orders',{p_status:ordF,p_q:ordQ}).catch(()=>[]);
+    if(tab==='acc')await loadAcc();
     if(tab==='rests'&&!RST.length)RST=await rpc('admin_restaurants',{p_q:rQ,p_filter:rF}).catch(()=>[]);
     if(tab==='dash'||tab==='drivers')OV=await rpc('admin_overview').catch(()=>OV);
     render()};
   const top=`<div class="top"><h1>وصل — لوحة الشركة<small>${esc(OV&&OV.me||'')}</small></h1><button class="ib" id="lo" title="خروج">🚪</button></div>`;
   if(tab!=='dash'){MAP&&MAP.remove();MAP=null}
-  $('#app').innerHTML=top+(tab==='dash'?dashHTML():tab==='orders'?ordersHTML():tab==='rests'?restsHTML():driversHTML());
+  $('#app').innerHTML=top+(tab==='dash'?dashHTML():tab==='orders'?ordersHTML():tab==='rests'?restsHTML():tab==='acc'?accHTML():driversHTML());
   $('#lo').onclick=()=>confirmBox('تسجيل خروج؟','خروج',logout);
   $('#app').onclick=onClick;$('#app').oninput=onInput;$('#app').onchange=onInput;
   if(tab==='dash')drawLiveMap();
@@ -256,7 +258,7 @@ function restsHTML(){
    <p class="muted" style="margin:8px 16px">بيطلع أول 120 نتيجة — المفعّلة أول. الأرقام لآخر 7 أيام (طلبات حقيقية بس).</p>
    ${RST.map(r=>`<div class="rr">${r.logo?`<img src="${esc(r.logo)}" alt="" loading="lazy" onerror="this.remove()">`:'<div class="ph">🏪</div>'}
     <div class="x"><b>${esc(r.n)}</b><span class="muted">${esc(r.a||'')} · #${r.b} · توصيل ${money(r.fee)} · عمولة ${num(r.commission)}%</span>
-     <div class="tags">${r.activated?'<span class="tag g">مفعّل</span>':'<span class="tag">غير مفعّل</span>'}${r.activated?(r.open?'<span class="tag t">مفتوح</span>':'<span class="tag r">مسكّر</span>'):''}${r.active?'':'<span class="tag r">مخفي</span>'}${r.activated&&!r.has_ll?'<span class="tag a">بدون موقع</span>':''}${r.zero?`<span class="tag a">${r.zero} بدون سعر</span>`:''}${r.week_orders?`<span class="tag t">${r.week_orders} طلب · ${money(r.week_sales)} · مستحق ${money(r.week_due)}</span>`:''}</div></div>
+     <div class="tags">${r.activated?'<span class="tag g">مفعّل</span>':'<span class="tag">غير مفعّل</span>'}${r.activated?(r.open?'<span class="tag t">مفتوح</span>':'<span class="tag r">مسكّر</span>'):''}${r.active?'':'<span class="tag r">مخفي</span>'}${r.activated&&!r.has_ll?'<span class="tag a">بدون موقع</span>':''}${r.zero?`<span class="tag a">${r.zero} بدون سعر</span>`:''}${r.week_orders?`<span class="tag t">${r.week_orders} طلب بالأسبوع · ${money(r.week_sales)}</span>`:''}${num(r.balance)>0.0005?`<span class="tag a">إله ${money(r.balance)}</span>`:''}</div></div>
     <button class="btn ghost" data-re="${r.b}" style="flex:none">إدارة</button></div>`).join('')||'<div class="empty">ما في نتائج</div>'}`;
 }
 function restSheet(r){
@@ -286,14 +288,103 @@ function driversHTML(){
 function newDriverSheet(){share(`أهلاً، سجّل كسائق على وصل: ${location.origin}/driver\nاختار «حساب جديد» واكتب اسمك ورقمك.`)}
 function share(msg){if(navigator.share)return navigator.share({text:msg}).catch(()=>{});window.open('https://wa.me/?text='+encodeURIComponent(msg),'_blank','noopener')}
 function driverSheet(d){
-  $('#sheet').innerHTML=`<h3>${esc(d.name)}</h3><p class="muted"><a href="tel:${esc(d.phone)}" dir="ltr">${esc(d.phone)}</a> · ${d.today} توصيلة اليوم</p>
-   <div class="box" style="margin:10px 0;background:var(--bg);box-shadow:none"><b>الكاش اللي معه: ${money(d.cash)}</b><p class="muted">لما يسلّمك المصاري سجّل المبلغ هون.</p>
-    <div class="row"><input class="inp" id="amt" inputmode="decimal" dir="ltr" value="${num(d.cash)>0?num(d.cash):''}" placeholder="المبلغ"><button class="btn" id="settle" style="flex:none">سجّل استلام</button></div></div>
-   <div class="acts"><button class="btn ${d.active?'red':''}" id="tg">${d.active?'إيقاف السائق':'إعادة تفعيل'}</button><button class="btn gray" onclick="closeSheet()">رجوع</button></div>`;
+  const cash=num(d.cash),owed=num(d.owed),net=Math.round((cash-owed)*1000)/1000;
+  $('#sheet').innerHTML=`<h3>${esc(d.name)}</h3><p class="muted"><a href="tel:${esc(d.phone)}" dir="ltr">${esc(d.phone)}</a>${d.today!=null?` · ${d.today} توصيلة اليوم`:''}</p>
+   <div class="box" style="margin:10px 0;background:var(--bg);box-shadow:none">
+    <div class="lrow"><span>💵 كاش معه من الزبائن</span><b>${money(cash)}</b></div>
+    <div class="lrow"><span>🛵 أرباحه من التوصيل (لسا ما انصرفتله)</span><b>${money(owed)}</b></div>
+    <div class="lrow big"><span>${net>=0?'بيسلّمك':'بتدفعله'}</span><b style="color:${net>=0?'var(--od)':'var(--rd)'}">${money(Math.abs(net))}</b></div>
+    <button class="btn full" id="full" ${cash<=0&&owed<=0?'disabled':''}>✔ تسوية كاملة (${net>=0?'استلمت منه':'دفعتله'} ${money(Math.abs(net))})</button>
+    <p class="muted" style="margin:12px 0 4px">أو سجّل مبلغ لحاله:</p>
+    <div class="row"><input class="inp" id="amt" inputmode="decimal" dir="ltr" placeholder="المبلغ"><button class="btn ghost" id="cin" style="flex:none">استلمت كاش</button><button class="btn ghost" id="pay" style="flex:none">دفعتله أرباح</button></div></div>
+   <div class="acts">${d.active!=null?`<button class="btn ${d.active?'red':''}" id="tg">${d.active?'إيقاف السائق':'إعادة تفعيل'}</button>`:''}<button class="btn gray" onclick="closeSheet()">رجوع</button></div>`;
   $('#sheet').onclick=null;
-  $('#settle').onclick=async()=>{try{const left=await rpc('admin_driver_settle',{p_id:d.id,p_amount:num($('#amt').value)});closeSheet();toast('انسجّل — باقي معه '+money(left));OV=await rpc('admin_overview');render()}catch(e){toast(errMsg(e))}};
-  $('#tg').onclick=async()=>{try{await rpc('admin_driver_update',{p_id:d.id,p:{active:!d.active}});closeSheet();toast(d.active?'السائق موقوف':'رجع السائق');OV=await rpc('admin_overview');render()}catch(e){toast(errMsg(e))}};
+  const done=async m=>{closeSheet();toast(m);if(tab==='acc')await loadAcc();else OV=await rpc('admin_overview');render()};
+  const rec=(k,a)=>rpc('admin_driver_settle',{p_id:d.id,p_amount:a,p_kind:k,p_note:k==='pay'?'أرباح توصيل':'استلام كاش'});
+  $('#full').onclick=async()=>{try{if(cash>0)await rec('cash_in',cash);if(owed>0)await rec('pay',owed);done('تمت التسوية ✔')}catch(e){toast(errMsg(e))}};
+  $('#cin').onclick=async()=>{try{const r=await rec('cash_in',num($('#amt').value));done('انسجّل — باقي معه '+money(r.cash))}catch(e){toast(errMsg(e))}};
+  $('#pay').onclick=async()=>{try{const r=await rec('pay',num($('#amt').value));done('انسجّل — باقيله '+money(r.owed))}catch(e){toast(errMsg(e))}};
+  if($('#tg'))$('#tg').onclick=async()=>{try{await rpc('admin_driver_update',{p_id:d.id,p:{active:!d.active}});closeSheet();toast(d.active?'السائق موقوف':'رجع السائق');OV=await rpc('admin_overview');render()}catch(e){toast(errMsg(e))}};
   openSheet();
+}
+/* ===== accounts ===== */
+let ACC=null,accP='week',accFrom='',accTo='';
+const ymd=d=>{const z=new Date(d.getTime()-d.getTimezoneOffset()*60000);return z.toISOString().slice(0,10)};
+function accRange(){const t=new Date();t.setHours(12);const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+  if(accP==='today')return[ymd(t),ymd(t)];
+  if(accP==='week'){const s=add(t,-((t.getDay()+1)%7));return[ymd(s),ymd(t)]} // week starts Saturday
+  if(accP==='lweek'){const s=add(t,-((t.getDay()+1)%7)-7);return[ymd(s),ymd(add(s,6))]}
+  if(accP==='month')return[ymd(new Date(t.getFullYear(),t.getMonth(),1,12)),ymd(t)];
+  if(accP==='custom')return[accFrom||null,accTo||null];
+  return[null,null]}
+async function loadAcc(){const[f,t]=accRange();ACC=await rpc('admin_accounts',{p_from:f,p_to:t}).catch(e=>{toast(errMsg(e));return ACC})}
+function accHTML(){
+  if(!ACC)return '<div class="empty">⏳</div>';
+  const S=ACC.sum,N=ACC.now,[f,t]=accRange();
+  const P=[['today','اليوم'],['week','هالأسبوع'],['lweek','الأسبوع الماضي'],['month','هالشهر'],['all','الكل'],['custom','فترة…']];
+  const due=ACC.stores.filter(r=>num(r.balance)>0.0005),other=ACC.stores.filter(r=>num(r.balance)<=0.0005);
+  const st=r=>`<div class="rr">${r.logo?`<img src="${esc(r.logo)}" alt="" loading="lazy" onerror="this.remove()">`:'<div class="ph">🏪</div>'}<div class="x"><b>${esc(r.n)}</b>
+     <span class="muted">${r.orders} طلب · مبيعات ${money(r.sales)} · عمولة ${money(r.comm)}${num(r.paid)?` · دفعنا ${money(r.paid)}`:''}${r.last_paid?` · آخر دفعة ${ago(r.last_paid)}`:''}</span>
+     <div class="tags">${num(r.balance)>0.0005?`<span class="tag a">إله ${money(r.balance)}</span>`:num(r.balance)<-0.0005?`<span class="tag r">عليه ${money(-r.balance)}</span>`:'<span class="tag g">خالص</span>'}</div></div>
+     <div style="display:flex;flex-direction:column;gap:6px;flex:none"><button class="btn" data-pay="${r.b}">دفعة</button><button class="btn ghost" data-led="${r.b}">كشف</button></div></div>`;
+  return `<div class="chips" style="margin:12px">${P.map(([k,l])=>`<button data-ap="${k}" class="${accP===k?'on':''}">${l}</button>`).join('')}</div>
+   ${accP==='custom'?`<div class="filters"><label class="muted">من</label><input class="inp" type="date" id="af" value="${esc(accFrom)}"><label class="muted">لـ</label><input class="inp" type="date" id="at" value="${esc(accTo)}"><button class="btn" id="ago">عرض</button></div>`:''}
+   <p class="muted" style="margin:0 16px">${f||t?`من ${f||'البداية'} لـ ${t||'اليوم'}`:'كل الفترات'} · الطلبات اللي توصّلت بس</p>
+   <h2>الفترة</h2><div class="tiles">
+    <div class="tile"><b>${S.orders}</b><small>طلب توصّل</small></div>
+    <div class="tile"><b>${money(S.collected)}</b><small>انقبض من الزبائن (${money(S.cash)} كاش)</small></div>
+    <div class="tile"><b>${money(S.sales)}</b><small>مبيعات المحلات</small></div>
+    <div class="tile"><b>${money(S.store_net)}</b><small>صافي المحلات (بعد العمولة)</small></div>
+    <div class="tile"><b>${money(S.commission)}</b><small>عمولتنا من المحلات</small></div>
+    <div class="tile"><b>${money(S.service)}</b><small>رسوم الخدمة</small></div>
+    <div class="tile"><b>${money(S.delivery)}</b><small>رسوم التوصيل</small></div>
+    <div class="tile"><b>${money(S.driver_pay)}</b><small>حصة السواقين</small></div>
+    <div class="tile" style="background:var(--ol)"><b style="color:var(--od)">${money(S.income)}</b><small>صافي دخل الشركة</small></div></div>
+   <h2>هسه</h2><div class="tiles">
+    <div class="tile"><b style="color:var(--am)">${money(N.cash_with_drivers)}</b><small>كاش مع السواقين لسا ما انسلّم</small></div>
+    <div class="tile"><b style="color:var(--rd)">${money(N.owed_stores)}</b><small>مستحق للمحلات</small></div>
+    <div class="tile"><b style="color:var(--rd)">${money(N.owed_drivers)}</b><small>أرباح للسواقين لسا ما انصرفت</small></div></div>
+   <div class="box" style="margin:12px"><b>حصة السائق من رسوم التوصيل</b><p class="muted">بتنطبق على الطلبات اللي بتتوصّل من هسه وطالع. الطلبات القديمة ما بتتغيّر.</p>
+    <div class="row" style="align-items:center"><input class="inp" id="dpct" inputmode="decimal" dir="ltr" value="${num(ACC.driver_pct)}" style="max-width:110px"><b>%</b>
+     ${[100,80,70,60,50].map(v=>`<button class="btn ghost" data-pct="${v}" style="flex:none;padding:8px 10px">${v}%</button>`).join('')}<button class="btn" id="spct" style="flex:none">حفظ</button></div></div>
+   <h2>المحلات — إلهم مصاري <small>${due.length}</small></h2>${due.map(st).join('')||'<div class="empty">ما في مستحقات ✅</div>'}
+   ${other.length?`<h2>محلات ثانية</h2>${other.map(st).join('')}`:''}
+   <h2>السواقين</h2>${ACC.drivers.map(d=>{const net=num(d.cash)-num(d.owed);return `<div class="rr"><div class="ph">🛵</div><div class="x"><b>${esc(d.name)}</b>
+     <span class="muted">${d.orders} توصيلة · ربح ${money(d.earn)} بالفترة</span>
+     <div class="tags">${num(d.cash)>0?`<span class="tag a">كاش معه ${money(d.cash)}</span>`:''}${num(d.owed)>0?`<span class="tag t">إله ${money(d.owed)}</span>`:''}${Math.abs(net)<0.0005?'<span class="tag g">خالص</span>':`<span class="tag ${net>0?'r':'g'}">${net>0?'بيسلّم':'بتدفعله'} ${money(Math.abs(net))}</span>`}</div></div>
+     <button class="btn ghost" data-dset="${d.id}" style="flex:none">تسوية</button></div>`}).join('')||'<div class="empty">ما في سواقين</div>'}`;
+}
+function payoutSheet(r){
+  $('#sheet').innerHTML=`<h3>دفعة لـ ${esc(r.n)}</h3><p class="muted">المستحق إله هسه: <b>${money(r.balance)}</b></p>
+   <label class="lb">المبلغ (د.أ)</label><input class="inp" id="pa" inputmode="decimal" dir="ltr" value="${num(r.balance)>0?Math.round(num(r.balance)*1000)/1000:''}">
+   <label class="lb">طريقة الدفع</label><div class="chips" id="pm">${[['cash','💵 كاش'],['cliq','📱 كليك'],['bank','🏦 تحويل بنكي']].map(([k,l],i)=>`<button data-m="${k}" class="${i?'':'on'}">${l}</button>`).join('')}</div>
+   <label class="lb">ملاحظة (اختياري)</label><input class="inp" id="pn" placeholder="مثلاً: حساب الأسبوع الأول" maxlength="200">
+   <div class="acts" style="margin-top:14px"><button class="btn gray" onclick="closeSheet()">رجوع</button><button class="btn" id="pok">سجّل الدفعة</button></div>`;
+  let m='cash';$('#pm').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;m=b.dataset.m;$('#pm').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))};
+  $('#sheet').onclick=null;
+  $('#pok').onclick=async()=>{try{const left=await rpc('admin_store_payout',{p_id:r.b,p_amount:num($('#pa').value),p_method:m,p_note:$('#pn').value});closeSheet();toast('انسجّلت — باقيله '+money(left));await loadAcc();render()}catch(e){toast(errMsg(e))}};
+  openSheet();
+}
+const PM={cash:'كاش',cliq:'كليك',bank:'تحويل'};
+async function ledgerSheet(id){
+  const[f,t]=accRange();let L;try{L=await rpc('admin_store_ledger',{p_id:id,p_from:f,p_to:t})}catch(e){return toast(errMsg(e))}
+  $('#sheet').innerHTML=ledgerHTML(L,f,t)+`<div class="acts" style="margin-top:12px"><button class="btn" data-pay="${id}">سجّل دفعة</button><button class="btn gray" onclick="closeSheet()">رجوع</button></div>`;
+  $('#sheet').onclick=async e=>{const b=e.target.closest('[data-pay]');if(b)return payoutSheet(ACC.stores.find(r=>r.b===+b.dataset.pay));
+    const d=e.target.closest('[data-pdel]');if(d)confirmBox('حذف هاي الدفعة؟ (مسموح بس لدفعات آخر 24 ساعة)','حذف',async()=>{try{await rpc('admin_store_payout_delete',{p_id:+d.dataset.pdel});toast('انحذفت');await loadAcc();render()}catch(err){toast(errMsg(err))}})};
+  openSheet();
+}
+function ledgerHTML(L,f,t,store){
+  const S=L.sum;
+  return `<h3>كشف حساب ${esc(L.n)}</h3><p class="muted">${f||t?`من ${f||'البداية'} لـ ${t||'اليوم'}`:'كل الفترات'} · عمولة ${num(L.commission)}%</p>
+   <div class="box" style="background:var(--bg);box-shadow:none;margin:8px 0">
+    <div class="lrow"><span>عدد الطلبات</span><b>${S.orders}</b></div><div class="lrow"><span>المبيعات</span><b>${money(S.sales)}</b></div>
+    <div class="lrow"><span>عمولة وصل</span><b>− ${money(S.comm)}</b></div><div class="lrow"><span>الصافي</span><b>${money(S.net)}</b></div>
+    ${num(S.self_cash)?`<div class="lrow"><span>كاش قبضه المحل بنفسه</span><b>− ${money(S.self_cash)}</b></div>`:''}
+    <div class="lrow"><span>دفعات ${store?'استلمتها':'دفعناها'} بالفترة</span><b>− ${money(L.paid)}</b></div>
+    <div class="lrow big"><span>${num(L.balance)>=0?(store?'باقيلك عند وصل':'باقيله'):(store?'عليك لوصل':'عليه')} (كل الفترات)</span><b style="color:var(--od)">${money(Math.abs(num(L.balance)))}</b></div></div>
+   ${L.payouts.length?`<h4 style="margin:12px 0 4px">الدفعات</h4>${L.payouts.map(p=>`<div class="lrow"><span>${new Date(p.at).toLocaleDateString('ar-JO')} · ${PM[p.method]||esc(p.method)}${p.note?' · '+esc(p.note):''}</span><b>${money(p.amount)}${!store&&Date.now()-p.at<864e5?` <button class="ib" data-pdel="${p.id}" title="حذف" style="width:26px;height:26px;font-size:12px">✕</button>`:''}</b></div>`).join('')}`:''}
+   <h4 style="margin:12px 0 4px">الطلبات (${L.orders.length})</h4>
+   ${L.orders.map(o=>`<div class="lrow"><span>#${esc(o.id)} · ${new Date(o.at).toLocaleDateString('ar-JO')}${o.self?' · توصيل المحل':''}</span><span>${money(o.sales)} − ${money(o.comm)} = <b>${money(o.net)}</b></span></div>`).join('')||'<p class="muted">ما في طلبات بالفترة</p>'}`;
 }
 /* ===== events ===== */
 async function onClick(e){
@@ -305,6 +396,13 @@ async function onClick(e){
   if(b=g('[data-rf]')){rF=b.dataset.rf;RST=await rpc('admin_restaurants',{p_q:rQ,p_filter:rF}).catch(()=>[]);return render()}
   if(b=g('[data-re]'))return restSheet(RST.find(r=>r.b===+b.dataset.re));
   if(g('#newDrv'))return newDriverSheet();
+  if(b=g('[data-ap]')){accP=b.dataset.ap;if(accP!=='custom'){await loadAcc()}return render()}
+  if(g('#ago')){accFrom=$('#af').value;accTo=$('#at').value;await loadAcc();return render()}
+  if(b=g('[data-pct]')){$('#dpct').value=b.dataset.pct;return}
+  if(g('#spct')){try{await rpc('admin_set_settings',{p:{driver_pct:num($('#dpct').value)}});toast('انحفظت النسبة');await loadAcc();render()}catch(err){toast(errMsg(err))}return}
+  if(b=g('[data-pay]'))return payoutSheet(ACC.stores.find(r=>r.b===+b.dataset.pay));
+  if(b=g('[data-led]'))return ledgerSheet(+b.dataset.led);
+  if(b=g('[data-dset]'))return driverSheet(ACC.drivers.find(d=>d.id===b.dataset.dset));
   if(b=g('[data-dv]'))return driverSheet(OV.drivers.find(d=>d.id===b.dataset.dv));
 }
 let deb;

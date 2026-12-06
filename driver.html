@@ -222,8 +222,11 @@ function jobHTML(j){
 }
 function walletHTML(){
   const t=ME.today||{};
-  return `<div class="box stat"><div><b>${t.n||0}</b><small>توصيلات اليوم</small></div><div><b style="color:var(--gr)">${money(t.earn)}</b><small>أرباحك اليوم</small></div><div><b style="color:#92400e">${money(t.cash)}</b><small>كاش معك للشركة</small></div></div>
-   <p class="muted" style="margin:0 16px">الكاش اللي استلمته من الزبائن بتسلّمه للشركة، وأرباحك هي رسوم التوصيل.</p>
+  return `<div class="box stat"><div><b>${t.n||0}</b><small>توصيلات اليوم</small></div><div><b style="color:var(--gr)">${money(t.earn)}</b><small>أرباحك اليوم</small></div><div><b style="color:#92400e">${money(t.cash)}</b><small>كاش استلمته اليوم</small></div></div>
+   ${(()=>{const B=ME.bal||{},c=num(B.cash),o=num(B.owed),n=Math.round((c-o)*1000)/1000;return `<div class="box"><b>حسابك مع وصل</b>
+    <div class="hi"><span>💵 كاش معك لازم تسلّمه</span><b>${money(c)}</b></div><div class="hi"><span>🛵 أرباحك اللي لسا ما استلمتها</span><b style="color:var(--gr)">${money(o)}</b></div>
+    <div class="hi"><b>${n>=0?'بتسلّم الشركة':'الشركة بتدفعلك'}</b><b style="font-size:18px">${money(Math.abs(n))}</b></div></div>`})()}
+   <p class="muted" style="margin:0 16px">ربحك من كل توصيلة ${num(ME.pct??100)}% من رسوم التوصيل. عند التسوية بتسلّم الكاش وبتاخد أرباحك.</p>
    <h2>آخر الطلبات</h2><div class="box">${(ME.history||[]).length?ME.history.map(h=>`<div class="hi"><div class="x"><b>${esc(h.r||'')}</b><div class="muted">#${esc(h.id)} · ${clock(h.at)} · ${h.status==='delivered'?'✔ تم':'✖ ملغي'}</div></div><b style="color:var(--gr)">${h.status==='delivered'?money(h.fee):'—'}</b></div>`).join(''):'<div class="muted">ما في طلبات لسا</div>'}</div>
    <div class="box"><button class="btn gray full" id="lo">تسجيل خروج</button></div>`;
 }
