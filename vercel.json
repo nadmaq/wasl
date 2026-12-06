@@ -1,3 +1,17 @@
 {
-  "cleanUrls": true
+  "cleanUrls": true,
+  "rewrites": [
+    { "source": "/img/m/:p*", "destination": "https://talabat.dhmedia.io/image/talabat/Menuitems/:p*" },
+    { "source": "/img/m2/:p*", "destination": "https://talabat.dhmedia.io/image/talabat/MenuItems/:p*" },
+    { "source": "/img/g/:p*", "destination": "https://talabat.dhmedia.io/image/global-menu-service/:p*" },
+    { "source": "/img/r/:p*", "destination": "https://talabat.dhmedia.io/image/talabat/restaurants/:p*" },
+    { "source": "/img/x/:p*", "destination": "https://talabat.dhmedia.io/image/menu-import-gateway-prd/:p*" },
+    { "source": "/img/v/:p*", "destination": "https://talabat.dhmedia.io/image/vso-sf-onb/:p*" },
+    { "source": "/img/hm/:p*", "destination": "https://images.deliveryhero.io/image/talabat/Menuitems/:p*" },
+    { "source": "/img/hg/:p*", "destination": "https://images.deliveryhero.io/image/global-menu-service/:p*" },
+    { "source": "/img/hv/:p*", "destination": "https://images.dhmedia.io/image/vso-sf-onb/:p*" }
+  ],
+  "headers": [
+    { "source": "/img/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }] }
+  ]
 }
