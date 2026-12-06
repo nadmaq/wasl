@@ -112,7 +112,7 @@ const num=v=>{const n=Number(v);return isFinite(n)?n:0};
 const money=v=>{v=Math.round(num(v)*1000)/1000;return v.toFixed(3).replace(/0$/,'')+' د.أ'};
 function toast(m){const e=$('#toast');e.textContent=m;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2200)}
 const clock=ms=>new Date(ms).toLocaleTimeString('ar-JO',{hour:'2-digit',minute:'2-digit'});
-const ERR={bad_code:'كود التفعيل غلط أو مستعمل',phone_taken:'هاد الرقم مسجّل من قبل',bad_phone:'رقم الجوال لازم 10 أرقام ويبدأ بـ 07',weak_password:'كلمة السر لازم 8 أحرف أو أكثر',
+const ERR={bad_code:'كود التفعيل غلط أو مستعمل',phone_taken:'هاد الرقم مسجّل من قبل',bad_phone:'رقم الجوال لازم 10 أرقام ويبدأ بـ 07',weak_password:'كلمة السر لازم 6 أحرف أو أكثر',
   invalid_credentials:'الرقم أو كلمة السر غلط',job_taken:'سائق ثاني أخذ الطلب',has_job:'خلّص طلبك الحالي أول',offline:'لازم تكون متاح',bad_transition:'حالة الطلب تغيّرت',not_driver:'هاد الحساب مش حساب سائق'};
 const errMsg=e=>{const m=String(e&&e.message||'');return ERR[m]||(/Invalid login/i.test(m)?ERR.invalid_credentials:'صار خطأ بالاتصال، جرّب كمان مرة')};
 /* ===== auth ===== */
@@ -137,19 +137,19 @@ function logout(){stopAll();saveSession(null);showLogin()}
 function showLogin(mode){
   mode=mode||'login';$('#nav').hidden=true;
   $('#app').innerHTML=`<div class="auth"><div class="brand"><i>و</i>وصل كابتن</div><p class="muted" style="text-align:center;margin:0">تطبيق السائق: استلم طلبات ووصّلها</p>
-   <div class="seg"><button data-m="login" class="${mode==='login'?'on':''}">تسجيل دخول</button><button data-m="reg" class="${mode==='reg'?'on':''}">تفعيل حساب جديد</button></div>
+   <div class="seg"><button data-m="login" class="${mode==='login'?'on':''}">تسجيل دخول</button><button data-m="reg" class="${mode==='reg'?'on':''}">حساب جديد</button></div>
    <div class="box" style="margin:12px 0">
-    ${mode==='reg'?`<label class="lb">كود التفعيل (من شركة وصل)</label><input class="inp" id="code" dir="ltr" autocomplete="off" placeholder="XXXXXXXX" style="text-transform:uppercase;letter-spacing:2px">`:''}
+    ${mode==='reg'?`<label class="lb">اسمك</label><input class="inp" id="nm" placeholder="مثلاً: أحمد محمد" autocomplete="name">`:''}
     <label class="lb">رقم جوالك</label><input class="inp" id="ph" dir="ltr" inputmode="tel" placeholder="07XXXXXXXX" autocomplete="username">
     <label class="lb">كلمة السر</label><input class="inp" id="pw" type="password" dir="ltr" autocomplete="${mode==='reg'?'new-password':'current-password'}">
-    ${mode==='reg'?`<label class="lb">تأكيد كلمة السر</label><input class="inp" id="pw2" type="password" dir="ltr" autocomplete="new-password">`:''}
-    <div class="err" id="aerr"></div><button class="btn full" id="go" style="margin-top:14px">${mode==='reg'?'فعّل وادخل':'دخول'}</button></div></div>`;
+    ${mode==='reg'?``:''}
+    <div class="err" id="aerr"></div><button class="btn full" id="go" style="margin-top:14px">${mode==='reg'?'سجّل وادخل':'دخول'}</button></div></div>`;
   $('.seg').onclick=e=>{const b=e.target.closest('[data-m]');if(b)showLogin(b.dataset.m)};
   const go=async()=>{const ph=$('#ph').value.replace(/\D/g,''),pw=$('#pw').value,err=$('#aerr');err.textContent='';
     if(!/^07\d{8}$/.test(ph))return err.textContent=ERR.bad_phone;
-    if(mode==='reg'){if(pw.length<8)return err.textContent=ERR.weak_password;if(pw!==$('#pw2').value)return err.textContent='كلمتين السر مش متطابقات'}
+    if(mode==='reg'){if(!$('#nm').value.trim())return err.textContent='اكتب اسمك';if(pw.length<6)return err.textContent=ERR.weak_password}
     $('#go').disabled=true;
-    try{if(mode==='reg')await rpc('driver_register',{p_code:$('#code').value.trim(),p_phone:ph,p_password:pw});
+    try{if(mode==='reg')await rpc('driver_signup',{p_name:$('#nm').value.trim(),p_phone:ph,p_password:pw});
       await authToken('password',{email:'d'+ph+'@driver.wasl.app',password:pw});unlockAudio();await start()}
     catch(e){err.textContent=errMsg(e);$('#go').disabled=false}};
   $('#go').onclick=go;$('#app').querySelectorAll('input').forEach(i=>i.onkeydown=e=>{if(e.key==='Enter')go()});

@@ -113,7 +113,7 @@ const money=v=>{v=Math.round(num(v)*1000)/1000;return v.toFixed(3).replace(/0$/,
 function toast(m){const e=$('#toast');e.textContent=m;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2400)}
 const clock=ms=>new Date(ms).toLocaleTimeString('ar-JO',{hour:'2-digit',minute:'2-digit'});
 const ago=ms=>{if(!ms)return '—';const m=Math.max(0,Math.round((Date.now()-ms)/60000));return m<1?'هسه':m<60?`قبل ${m} د`:m<1440?`قبل ${Math.floor(m/60)} س`:`قبل ${Math.floor(m/1440)} يوم`};
-const ERR={bad_code:'الكود غلط أو مستعمل',phone_taken:'الرقم مسجّل من قبل',bad_phone:'رقم الجوال لازم 10 أرقام ويبدأ بـ 07',weak_password:'كلمة السر لازم 10 أحرف أو أكثر',
+const ERR={bad_code:'الكود غلط أو مستعمل',phone_taken:'الرقم مسجّل من قبل',bad_phone:'رقم الجوال لازم 10 أرقام ويبدأ بـ 07',weak_password:'كلمة السر لازم 6 أحرف أو أكثر',
   invalid_credentials:'الرقم أو كلمة السر غلط',not_admin:'هاد الحساب مش حساب إدارة',has_job:'السائق معه طلب ثاني',bad_transition:'حالة الطلب ما بتسمح بهالإجراء',already_claimed:'المحل مفعّل من قبل',bad_amount:'المبلغ غلط',name_required:'اكتب الاسم'};
 const errMsg=e=>{const m=String(e&&e.message||'');return ERR[m]||(/Invalid login/i.test(m)?ERR.invalid_credentials:'صار خطأ: '+m)};
 /* ===== auth ===== */
@@ -137,19 +137,19 @@ function logout(){clearInterval(pollT);saveSession(null);showLogin()}
 function showLogin(mode){
   mode=mode||'login';$('#nav').hidden=true;
   $('#app').innerHTML=`<div class="auth"><div class="brand"><i>و</i>وصل — الإدارة</div><p class="muted" style="text-align:center;margin:0">لوحة الشركة</p>
-   <div class="seg"><button data-m="login" class="${mode==='login'?'on':''}">تسجيل دخول</button><button data-m="reg" class="${mode==='reg'?'on':''}">تفعيل حساب إدارة</button></div>
+   <div class="seg"><button data-m="login" class="${mode==='login'?'on':''}">تسجيل دخول</button><button data-m="reg" class="${mode==='reg'?'on':''}">حساب جديد</button></div>
    <div class="box" style="margin:12px 0">
-    ${mode==='reg'?`<label class="lb">كود الإدارة</label><input class="inp" id="code" dir="ltr" autocomplete="off" style="text-transform:uppercase;letter-spacing:2px">`:''}
+    ${mode==='reg'?`<label class="lb">اسمك</label><input class="inp" id="nm" autocomplete="name">`:''}
     <label class="lb">رقم الجوال</label><input class="inp" id="ph" dir="ltr" inputmode="tel" placeholder="07XXXXXXXX" autocomplete="username">
     <label class="lb">كلمة السر</label><input class="inp" id="pw" type="password" dir="ltr" autocomplete="${mode==='reg'?'new-password':'current-password'}">
-    ${mode==='reg'?`<label class="lb">تأكيد كلمة السر</label><input class="inp" id="pw2" type="password" dir="ltr" autocomplete="new-password">`:''}
-    <div class="err" id="aerr"></div><button class="btn full" id="go" style="margin-top:14px">${mode==='reg'?'فعّل وادخل':'دخول'}</button></div></div>`;
+    
+    <div class="err" id="aerr"></div><button class="btn full" id="go" style="margin-top:14px">${mode==='reg'?'سجّل وادخل':'دخول'}</button></div></div>`;
   $('.seg').onclick=e=>{const b=e.target.closest('[data-m]');if(b)showLogin(b.dataset.m)};
   const go=async()=>{const ph=$('#ph').value.replace(/\D/g,''),pw=$('#pw').value,err=$('#aerr');err.textContent='';
     if(!/^07\d{8}$/.test(ph))return err.textContent=ERR.bad_phone;
-    if(mode==='reg'){if(pw.length<10)return err.textContent=ERR.weak_password;if(pw!==$('#pw2').value)return err.textContent='كلمتين السر مش متطابقات'}
+    if(mode==='reg'){if(!$('#nm').value.trim())return err.textContent=ERR.name_required;if(pw.length<6)return err.textContent=ERR.weak_password}
     $('#go').disabled=true;
-    try{if(mode==='reg')await rpc('admin_register',{p_code:$('#code').value.trim(),p_phone:ph,p_password:pw});
+    try{if(mode==='reg')await rpc('admin_signup',{p_name:$('#nm').value.trim(),p_phone:ph,p_password:pw});
       await authToken('password',{email:'a'+ph+'@admin.wasl.app',password:pw});await start()}catch(e){err.textContent=errMsg(e);$('#go').disabled=false}};
   $('#go').onclick=go;$('#app').querySelectorAll('input').forEach(i=>i.onkeydown=e=>{if(e.key==='Enter')go()});
 }
@@ -256,7 +256,7 @@ function restsHTML(){
    <p class="muted" style="margin:8px 16px">بيطلع أول 120 نتيجة — المفعّلة أول. الأرقام لآخر 7 أيام (طلبات حقيقية بس).</p>
    ${RST.map(r=>`<div class="rr">${r.logo?`<img src="${esc(r.logo)}" alt="" loading="lazy" onerror="this.remove()">`:'<div class="ph">🏪</div>'}
     <div class="x"><b>${esc(r.n)}</b><span class="muted">${esc(r.a||'')} · #${r.b} · توصيل ${money(r.fee)} · عمولة ${num(r.commission)}%</span>
-     <div class="tags">${r.activated?'<span class="tag g">مفعّل</span>':r.code_pending?'<span class="tag a">كود مرسل</span>':'<span class="tag">غير مفعّل</span>'}${r.activated?(r.open?'<span class="tag t">مفتوح</span>':'<span class="tag r">مسكّر</span>'):''}${r.active?'':'<span class="tag r">مخفي</span>'}${r.activated&&!r.has_ll?'<span class="tag a">بدون موقع</span>':''}${r.zero?`<span class="tag a">${r.zero} بدون سعر</span>`:''}${r.week_orders?`<span class="tag t">${r.week_orders} طلب · ${money(r.week_sales)} · مستحق ${money(r.week_due)}</span>`:''}</div></div>
+     <div class="tags">${r.activated?'<span class="tag g">مفعّل</span>':'<span class="tag">غير مفعّل</span>'}${r.activated?(r.open?'<span class="tag t">مفتوح</span>':'<span class="tag r">مسكّر</span>'):''}${r.active?'':'<span class="tag r">مخفي</span>'}${r.activated&&!r.has_ll?'<span class="tag a">بدون موقع</span>':''}${r.zero?`<span class="tag a">${r.zero} بدون سعر</span>`:''}${r.week_orders?`<span class="tag t">${r.week_orders} طلب · ${money(r.week_sales)} · مستحق ${money(r.week_due)}</span>`:''}</div></div>
     <button class="btn ghost" data-re="${r.b}" style="flex:none">إدارة</button></div>`).join('')||'<div class="empty">ما في نتائج</div>'}`;
 }
 function restSheet(r){
@@ -267,35 +267,24 @@ function restSheet(r){
    <button class="btn full" id="rsave" style="margin-top:10px">حفظ</button>
    <div class="box" style="margin:14px 0 0;background:var(--bg);box-shadow:none">
     ${r.activated?`<b>المحل مفعّل ✅</b><p class="muted">صاحب المحل بيدخل على /store برقمه وكلمة سره.</p><button class="btn red full" id="unl">فك ربط الحساب (لو انسرق أو تغيّر صاحب المحل)</button>`
-     :`<b>تفعيل المحل</b><p class="muted">بتعمل كود وبتبعته لصاحب المحل. بيفتح /store ← «تفعيل محل جديد». الكود لمرة وحدة${r.code_pending?'، وعمل كود جديد بيلغي القديم':''}.</p><button class="btn full" id="gen">🔑 ${r.code_pending?'عمل كود جديد':'عمل كود تفعيل'}</button><div id="codeOut"></div>`}
+     :`<b>المحل مش مسجّل</b><p class="muted">ابعت لصاحب المحل رابط /store، بيختار «تسجيل محل جديد» وبيدوّر على اسم محله.</p><button class="btn full" id="gen">📲 ابعت رابط التسجيل</button>`}
    </div><div class="acts" style="margin-top:12px"><button class="btn gray" onclick="closeSheet()">رجوع</button></div>`;
   $('#sheet').onclick=null;
   $('#rsave').onclick=async()=>{try{const n=await rpc('admin_restaurant_update',{p_id:r.b,p:{fee:num($('#rfee').value),commission:num($('#rcom').value),active:$('#ract').checked}});Object.assign(r,n);closeSheet();render();toast('تم الحفظ')}catch(e){toast(errMsg(e))}};
-  if($('#gen'))$('#gen').onclick=async()=>{try{const c=await rpc('admin_store_code',{p_id:r.b});r.code_pending=true;const url=location.origin+'/store';
-    const msg=`أهلاً، هاد كود تفعيل محل «${r.n}» على وصل: ${c}\nادخل على ${url} واختار «تفعيل محل جديد».`;
-    $('#codeOut').innerHTML=`<div class="code">${esc(c)}</div><div class="acts"><button class="btn ghost" id="cp">نسخ الرسالة</button><a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(msg)}">إرسال واتساب</a></div><p class="muted">الكود ما بينحفظ عنا مقروء — انسخه هسه.</p>`;
-    $('#cp').onclick=()=>navigator.clipboard?.writeText(msg).then(()=>toast('انسخت')) }catch(e){toast(errMsg(e))}};
-  if($('#unl'))$('#unl').onclick=()=>confirmBox(`فك ربط حساب «${r.n}»؟ صاحب المحل ما رح يقدر يدخل لحد ما تعطيه كود جديد.`,'فك الربط',async()=>{try{await rpc('admin_store_unlink',{p_id:r.b});r.activated=false;render();toast('انفك الربط')}catch(e){toast(errMsg(e))}});
+  if($('#gen'))$('#gen').onclick=()=>share(`أهلاً، سجّل محل «${r.n}» على وصل وابدأ استقبل طلبات: ${location.origin}/store\nاختار «تسجيل محل جديد» ودوّر على اسم محلك.`);
+  if($('#unl'))$('#unl').onclick=()=>confirmBox(`فك ربط حساب «${r.n}»؟ صاحب المحل ما رح يقدر يدخل، وبيصير المحل متاح للتسجيل من جديد.`,'فك الربط',async()=>{try{await rpc('admin_store_unlink',{p_id:r.b});r.activated=false;render();toast('انفك الربط')}catch(e){toast(errMsg(e))}});
   openSheet();
 }
 /* ===== drivers ===== */
 function driversHTML(){
   const D=OV.drivers;
-  return `<div class="filters"><button class="btn" id="newDrv">+ سائق جديد (كود تفعيل)</button><span class="muted">${OV.counts.online} متاح من ${OV.counts.drivers}</span></div>
+  return `<div class="filters"><button class="btn" id="newDrv">📲 ابعت رابط تسجيل لسائق</button><span class="muted">${OV.counts.online} متاح من ${OV.counts.drivers}</span></div>
    ${D.length?D.map(d=>`<div class="rr"><span class="dot ${d.online&&d.active?'on':''}"></span><div class="x"><b>${esc(d.name)}</b><span class="muted"><a href="tel:${esc(d.phone)}" dir="ltr">${esc(d.phone)}</a> · آخر موقع ${ago(d.loc_at)}</span>
      <div class="tags">${!d.active?'<span class="tag r">موقوف</span>':d.online?'<span class="tag g">متاح</span>':'<span class="tag">غير متاح</span>'}${d.job?`<span class="tag t">معه طلب #${esc(d.job)}</span>`:''}<span class="tag">${d.today} توصيلة اليوم</span>${num(d.cash)>0?`<span class="tag a">كاش معه ${money(d.cash)}</span>`:''}</div></div>
-     <button class="btn ghost" data-dv="${d.id}" style="flex:none">إدارة</button></div>`).join(''):'<div class="empty"><div>🛵</div>ما في سواقين لسا — اعمل كود لأول سائق</div>'}`;
+     <button class="btn ghost" data-dv="${d.id}" style="flex:none">إدارة</button></div>`).join(''):'<div class="empty"><div>🛵</div>ما في سواقين لسا — ابعت رابط /driver لأول سائق</div>'}`;
 }
-function newDriverSheet(){
-  $('#sheet').innerHTML=`<h3>سائق جديد</h3><label class="lb">اسم السائق</label><input class="inp" id="dn" placeholder="مثلاً: أحمد محمد"><div id="codeOut"></div>
-   <div class="acts" style="margin-top:12px"><button class="btn gray" onclick="closeSheet()">رجوع</button><button class="btn" id="ok">🔑 عمل كود</button></div>`;
-  $('#sheet').onclick=null;
-  $('#ok').onclick=async()=>{try{const nm=$('#dn').value.trim();const c=await rpc('admin_driver_code',{p_name:nm});const url=location.origin+'/driver';
-    const msg=`أهلاً ${nm}، هاد كود تفعيل حسابك كسائق على وصل: ${c}\nادخل على ${url} واختار «تفعيل حساب جديد».`;
-    $('#codeOut').innerHTML=`<div class="code">${esc(c)}</div><div class="acts"><button class="btn ghost" id="cp">نسخ الرسالة</button><a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(msg)}">إرسال واتساب</a></div>`;
-    $('#ok').remove();$('#cp').onclick=()=>navigator.clipboard?.writeText(msg).then(()=>toast('انسخت'))}catch(e){toast(errMsg(e))}};
-  openSheet();
-}
+function newDriverSheet(){share(`أهلاً، سجّل كسائق على وصل: ${location.origin}/driver\nاختار «حساب جديد» واكتب اسمك ورقمك.`)}
+function share(msg){if(navigator.share)return navigator.share({text:msg}).catch(()=>{});window.open('https://wa.me/?text='+encodeURIComponent(msg),'_blank','noopener')}
 function driverSheet(d){
   $('#sheet').innerHTML=`<h3>${esc(d.name)}</h3><p class="muted"><a href="tel:${esc(d.phone)}" dir="ltr">${esc(d.phone)}</a> · ${d.today} توصيلة اليوم</p>
    <div class="box" style="margin:10px 0;background:var(--bg);box-shadow:none"><b>الكاش اللي معه: ${money(d.cash)}</b><p class="muted">لما يسلّمك المصاري سجّل المبلغ هون.</p>
