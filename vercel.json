@@ -2,6 +2,10 @@
   "cleanUrls": true,
   "rewrites": [
     {
+      "source": "/i/:k",
+      "destination": "https://pjkgytjvjrynbmzmbjte.supabase.co/storage/v1/object/public/media/:k"
+    },
+    {
       "source": "/img/tm/:p*",
       "destination": "/api/img?k=m&p=:p*"
     },
@@ -47,6 +51,19 @@
     }
   ],
   "headers": [
+    {
+      "source": "/i/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        },
+        {
+          "key": "CDN-Cache-Control",
+          "value": "public, max-age=31536000"
+        }
+      ]
+    },
     {
       "source": "/img/(.*)",
       "headers": [
