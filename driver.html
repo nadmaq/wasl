@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0e9384">
+<title>وصل كابتن – تطبيق السائق</title>
+<style>
+:root{--o:#0e9384;--o2:#14b8a6;--od:#0b7468;--ol:#e7f6f3;--bg:#f5f5f7;--card:#fff;--tx:#17171a;--mut:#6b7280;--bd:#ececf0;--gr:#16a34a;--rd:#dc2626;--am:#d97706;--r:16px;--sh:0 2px 10px rgba(0,0,0,.06)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,"Noto Sans Arabic",sans-serif;background:var(--bg);color:var(--tx);font-size:15px;max-width:760px;margin:auto;min-height:100vh;padding-bottom:80px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;touch-action:manipulation}
+.top{position:sticky;top:0;z-index:20;background:var(--o);color:#fff;padding:12px 14px;display:flex;align-items:center;gap:10px}
+.top .lg{width:38px;height:38px;border-radius:10px;background:#fff;object-fit:cover}
+.top h1{font-size:16px;margin:0;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top small{display:block;font-size:11.5px;opacity:.85;font-weight:500}
+.sw{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.18);border-radius:99px;padding:6px 12px;font-weight:800;font-size:13px;color:#fff}
+.sw i{width:10px;height:10px;border-radius:50%;background:#bbf7d0}.sw.off i{background:#fecaca}
+.ib{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.18);color:#fff;font-size:17px;display:grid;place-items:center}
+.nav{position:fixed;bottom:0;left:0;right:0;max-width:760px;margin:auto;background:#fff;border-top:1px solid var(--bd);display:flex;z-index:30;padding-bottom:env(safe-area-inset-bottom)}
+.nav button{flex:1;padding:9px 0 8px;font-size:12px;font-weight:700;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:2px;position:relative}
+.nav button span{font-size:20px}.nav button.on{color:var(--o)}
+.nav b{position:absolute;top:4px;left:calc(50% + 6px);background:var(--rd);color:#fff;border-radius:99px;font-size:11px;padding:1px 6px}
+.box{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);margin:12px;padding:14px}
+h2{font-size:16px;margin:18px 16px 6px;display:flex;align-items:center;gap:8px}
+h2 small{background:var(--ol);color:var(--od);border-radius:99px;padding:1px 9px;font-size:12px}
+.btn{display:inline-block;text-align:center;background:var(--o);color:#fff;border-radius:12px;padding:11px 16px;font-weight:800;font-size:14px}
+.btn.full{display:block;width:100%}
+.btn.ghost{background:var(--ol);color:var(--od)}.btn.gray{background:var(--bg);color:var(--tx)}.btn.red{background:#fee2e2;color:var(--rd)}.btn.amber{background:#fef3c7;color:#92400e}
+.btn:disabled{opacity:.5}
+.inp,textarea,select{width:100%;border:1.5px solid var(--bd);border-radius:12px;padding:11px 12px;background:#fff;outline:none}
+.inp:focus,textarea:focus{border-color:var(--o)}
+.lb{display:block;font-size:13px;font-weight:700;color:var(--mut);margin:12px 2px 6px}
+.row{display:flex;gap:10px;align-items:center}.row>*{flex:1}
+.muted{color:var(--mut);font-size:13px}
+.empty{text-align:center;color:var(--mut);padding:40px 20px}.empty div{font-size:40px;margin-bottom:6px}
+.err{color:var(--rd);font-size:13px;margin-top:8px}
+/* login */
+.auth{max-width:420px;margin:8vh auto 0;padding:0 16px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:900;font-size:22px;justify-content:center;margin-bottom:6px}
+.brand i{font-style:normal;background:var(--o);color:#fff;width:40px;height:40px;border-radius:12px;display:grid;place-items:center}
+.seg{display:flex;background:var(--bg);border-radius:12px;padding:4px;gap:4px;margin:16px 0 4px}
+.seg button{flex:1;padding:9px;border-radius:9px;font-weight:700;color:var(--mut)}.seg button.on{background:#fff;color:var(--tx);box-shadow:var(--sh)}
+/* orders */
+.oc{background:#fff;border-radius:var(--r);box-shadow:var(--sh);margin:10px 12px;padding:14px;border-inline-start:5px solid var(--bd)}
+.oc.placed{border-color:var(--rd);animation:pulse 1.6s infinite}.oc.preparing{border-color:var(--am)}.oc.ready{border-color:var(--o)}.oc.on_the_way,.oc.picked_up{border-color:#2563eb}
+@keyframes pulse{50%{box-shadow:0 0 0 4px rgba(220,38,38,.18)}}
+.oh{display:flex;align-items:center;gap:8px;margin-bottom:8px}.oh b{font-size:16px}.oh .sp{flex:1}
+.pill{font-size:12px;font-weight:800;border-radius:99px;padding:3px 10px;background:var(--bg)}
+.pill.placed{background:#fee2e2;color:var(--rd)}.pill.preparing{background:#fef3c7;color:#92400e}.pill.ready{background:var(--ol);color:var(--od)}.pill.on_the_way,.pill.picked_up{background:#dbeafe;color:#1d4ed8}.pill.delivered{background:#dcfce7;color:#166534}.pill.cancelled{background:#f4f4f5;color:#71717a}
+.li{display:flex;gap:8px;padding:5px 0;border-bottom:1px dashed var(--bd);font-size:14px}.li:last-child{border:0}.li .q{font-weight:900;color:var(--o);min-width:26px}.li .x{flex:1}.li small{display:block;color:var(--mut)}
+.meta{font-size:13px;color:var(--mut);margin-top:8px;line-height:1.8}.meta a{color:var(--o);font-weight:700;text-decoration:none}
+.acts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.acts>*{flex:1}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.chips button{border:1.5px solid var(--bd);border-radius:99px;padding:6px 12px;font-weight:700;font-size:13px}.chips button.on{border-color:var(--o);background:var(--ol);color:var(--od)}
+/* menu */
+.sec{background:#fff;border-radius:var(--r);box-shadow:var(--sh);margin:10px 12px;overflow:hidden}
+.sech{display:flex;align-items:center;gap:8px;padding:12px 14px;font-weight:800}.sech .sp{flex:1}.sech small{color:var(--mut);font-weight:500}
+.it{display:flex;align-items:center;gap:10px;padding:10px 14px;border-top:1px solid var(--bd)}
+.it img,.it .ph{width:48px;height:48px;border-radius:10px;object-fit:cover;background:var(--bg);flex:none;display:grid;place-items:center}
+.it .tx{flex:1;min-width:0}.it .nm{font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.it .pr{font-size:13px;color:var(--mut)}.it .pr b{color:var(--tx)}
+.it.off .tx{opacity:.45}
+.tg{position:relative;width:44px;height:26px;flex:none}.tg input{opacity:0;width:0;height:0}.tg i{position:absolute;inset:0;background:#d4d4d8;border-radius:99px;transition:.2s}.tg i:after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s}
+.tg input:checked+i{background:var(--o)}.tg input:checked+i:after{inset-inline-start:21px}
+.edit{width:34px;height:34px;border-radius:10px;background:var(--bg);flex:none}
+.zero{color:var(--am);font-weight:800}
+/* sheet */
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:50;display:none;align-items:flex-end;justify-content:center}.ov.on{display:flex}
+.sheet{background:#fff;width:100%;max-width:760px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:16px 16px 28px}
+.sheet h3{margin:0 0 4px;font-size:18px}
+.og{border:1.5px solid var(--bd);border-radius:14px;padding:10px;margin-top:10px}
+.oc3{display:flex;gap:6px;margin-top:6px}.oc3 .inp{padding:9px}.oc3 .p{max-width:90px}.oc3 button{width:36px;flex:none;color:var(--rd);font-size:18px}
+#map{height:260px;border-radius:14px;overflow:hidden;margin-top:8px}
+.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%) translateY(20px);background:#18181b;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:.25s;z-index:60;pointer-events:none;max-width:90%}
+.toast.on{opacity:1;transform:translateX(-50%)}
+.bell{position:fixed;inset:0;z-index:70;background:rgba(14,147,132,.96);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:20px}
+.bell div{font-size:70px;animation:ring 1s infinite}@keyframes ring{25%{transform:rotate(15deg)}75%{transform:rotate(-15deg)}}
+.bell .btn{background:#fff;color:var(--od);font-size:17px;padding:14px 30px}
+</style>
+<style>
+.onl{margin:14px 12px;border-radius:20px;padding:22px 16px;text-align:center;background:#fff;box-shadow:var(--sh)}
+.onl .big{width:150px;height:150px;border-radius:50%;margin:6px auto 10px;display:grid;place-items:center;font-size:20px;font-weight:900;color:#fff;background:#a1a1aa;box-shadow:0 8px 24px rgba(0,0,0,.15);transition:.2s}
+.onl .big.on{background:var(--gr);box-shadow:0 0 0 10px rgba(22,163,74,.15),0 8px 24px rgba(0,0,0,.15)}
+.onl .big span{display:block;font-size:40px;margin-bottom:2px}
+.job{background:#fff;border-radius:var(--r);box-shadow:var(--sh);margin:10px 12px;padding:14px}
+.job .hd{display:flex;align-items:center;gap:10px}.job .hd img{width:44px;height:44px;border-radius:10px;object-fit:cover;background:var(--bg)}
+.job .hd .t{flex:1;min-width:0}.job .hd b{display:block}.job .fee{font-size:20px;font-weight:900;color:var(--gr)}
+.kv{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin-top:8px}
+.step{display:flex;gap:12px;padding:12px 0;border-bottom:1px dashed var(--bd)}.step:last-child{border:0}
+.step .ic{width:38px;height:38px;border-radius:50%;background:var(--ol);display:grid;place-items:center;font-size:19px;flex:none}
+.step .x{flex:1;min-width:0}.step .x b{display:block}.step .x small{color:var(--mut);display:block;line-height:1.6}
+.step .lnk{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}.step .lnk a{font-size:13px;font-weight:800;text-decoration:none;background:var(--bg);color:var(--tx);border-radius:10px;padding:7px 10px}
+.cash{background:#fef3c7;color:#92400e;border-radius:14px;padding:12px;text-align:center;font-weight:900;margin-top:10px}
+.wait{background:var(--bg);border-radius:14px;padding:12px;text-align:center;color:var(--mut);font-weight:700;margin-top:10px}
+.stat{display:flex;text-align:center}.stat>div{flex:1}.stat b{display:block;font-size:22px}.stat small{color:var(--mut)}
+.hi{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--bd);font-size:14px}.hi:last-child{border:0}.hi .x{flex:1}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="nav" id="nav" hidden></div>
+<div class="ov" id="ov"><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast"></div>
+<script>
+"use strict";
+const SB_URL='https://pjkgytjvjrynbmzmbjte.supabase.co',SB_KEY='sb_publishable_GnDl8QAD5iy7TRVtYEF9Tg_9w2nL9_o';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const num=v=>{const n=Number(v);return isFinite(n)?n:0};
+const money=v=>{v=Math.round(num(v)*1000)/1000;return v.toFixed(3).replace(/0$/,'')+' د.أ'};
+function toast(m){const e=$('#toast');e.textContent=m;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2200)}
+const clock=ms=>new Date(ms).toLocaleTimeString('ar-JO',{hour:'2-digit',minute:'2-digit'});
+const ERR={bad_code:'كود التفعيل غلط أو مستعمل',phone_taken:'هاد الرقم مسجّل من قبل',bad_phone:'رقم الجوال لازم 10 أرقام ويبدأ بـ 07',weak_password:'كلمة السر لازم 8 أحرف أو أكثر',
+  invalid_credentials:'الرقم أو كلمة السر غلط',job_taken:'سائق ثاني أخذ الطلب',has_job:'خلّص طلبك الحالي أول',offline:'لازم تكون متاح',bad_transition:'حالة الطلب تغيّرت',not_driver:'هاد الحساب مش حساب سائق'};
+const errMsg=e=>{const m=String(e&&e.message||'');return ERR[m]||(/Invalid login/i.test(m)?ERR.invalid_credentials:'صار خطأ بالاتصال، جرّب كمان مرة')};
+/* ===== auth ===== */
+const AUTH_KEY='wasl_driver_auth';
+let session=JSON.parse(localStorage.getItem(AUTH_KEY)||'null');
+const saveSession=s=>{session=s;if(s)localStorage.setItem(AUTH_KEY,JSON.stringify(s));else localStorage.removeItem(AUTH_KEY)};
+async function authToken(grant,body){
+  const r=await fetch(`${SB_URL}/auth/v1/token?grant_type=${grant}`,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error_description||j.msg||j.message||'auth');
+  saveSession({access_token:j.access_token,refresh_token:j.refresh_token,expires_at:j.expires_at||Math.floor(Date.now()/1000)+(j.expires_in||3600)});
+}
+async function token(){if(!session)return null;if(session.expires_at*1000<Date.now()+60000){try{await authToken('refresh_token',{refresh_token:session.refresh_token})}catch(e){logout();throw e}}return session.access_token}
+async function rpc(fn,args){
+  const tk=await token();
+  const r=await fetch(`${SB_URL}/rest/v1/rpc/${fn}`,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json',...(tk?{Authorization:'Bearer '+tk}:{})},body:JSON.stringify(args||{})});
+  const j=await r.json().catch(()=>null);
+  if(!r.ok){const m=(j&&j.message)||('HTTP '+r.status);if(r.status===401||m==='not_driver')logout();throw new Error(m)}
+  return j;
+}
+function logout(){stopAll();saveSession(null);showLogin()}
+/* ===== login ===== */
+function showLogin(mode){
+  mode=mode||'login';$('#nav').hidden=true;
+  $('#app').innerHTML=`<div class="auth"><div class="brand"><i>و</i>وصل كابتن</div><p class="muted" style="text-align:center;margin:0">تطبيق السائق: استلم طلبات ووصّلها</p>
+   <div class="seg"><button data-m="login" class="${mode==='login'?'on':''}">تسجيل دخول</button><button data-m="reg" class="${mode==='reg'?'on':''}">تفعيل حساب جديد</button></div>
+   <div class="box" style="margin:12px 0">
+    ${mode==='reg'?`<label class="lb">كود التفعيل (من شركة وصل)</label><input class="inp" id="code" dir="ltr" autocomplete="off" placeholder="XXXXXXXX" style="text-transform:uppercase;letter-spacing:2px">`:''}
+    <label class="lb">رقم جوالك</label><input class="inp" id="ph" dir="ltr" inputmode="tel" placeholder="07XXXXXXXX" autocomplete="username">
+    <label class="lb">كلمة السر</label><input class="inp" id="pw" type="password" dir="ltr" autocomplete="${mode==='reg'?'new-password':'current-password'}">
+    ${mode==='reg'?`<label class="lb">تأكيد كلمة السر</label><input class="inp" id="pw2" type="password" dir="ltr" autocomplete="new-password">`:''}
+    <div class="err" id="aerr"></div><button class="btn full" id="go" style="margin-top:14px">${mode==='reg'?'فعّل وادخل':'دخول'}</button></div></div>`;
+  $('.seg').onclick=e=>{const b=e.target.closest('[data-m]');if(b)showLogin(b.dataset.m)};
+  const go=async()=>{const ph=$('#ph').value.replace(/\D/g,''),pw=$('#pw').value,err=$('#aerr');err.textContent='';
+    if(!/^07\d{8}$/.test(ph))return err.textContent=ERR.bad_phone;
+    if(mode==='reg'){if(pw.length<8)return err.textContent=ERR.weak_password;if(pw!==$('#pw2').value)return err.textContent='كلمتين السر مش متطابقات'}
+    $('#go').disabled=true;
+    try{if(mode==='reg')await rpc('driver_register',{p_code:$('#code').value.trim(),p_phone:ph,p_password:pw});
+      await authToken('password',{email:'d'+ph+'@driver.wasl.app',password:pw});unlockAudio();await start()}
+    catch(e){err.textContent=errMsg(e);$('#go').disabled=false}};
+  $('#go').onclick=go;$('#app').querySelectorAll('input').forEach(i=>i.onkeydown=e=>{if(e.key==='Enter')go()});
+}
+/* ===== state ===== */
+let ME=null,JOBS=[],tab='work',pollT=null,pingT=null,watchId=null,POS=null,seenJobs=new Set(),firstJobs=true,wake=null;
+async function start(){
+  $('#app').innerHTML=`<div class="empty" style="padding-top:35vh">⏳<br>جاري التحميل…</div>`;
+  try{ME=await rpc('driver_me')}catch(e){if(session)$('#app').innerHTML=`<div class="empty" style="padding-top:30vh"><div>📡</div>${esc(errMsg(e))}<p><button class="btn" onclick="start()">إعادة المحاولة</button></p></div>`;return}
+  $('#nav').hidden=false;if(ME.online)startGPS();await refresh();clearInterval(pollT);pollT=setInterval(refresh,5000);render();
+}
+function stopAll(){clearInterval(pollT);pollT=null;stopGPS()}
+async function refresh(){
+  try{ME=await rpc('driver_me');JOBS=ME.online&&!ME.job?await rpc('driver_jobs'):[];
+    const fresh=JOBS.filter(j=>!seenJobs.has(j.id));JOBS.forEach(j=>seenJobs.add(j.id));
+    if(fresh.length&&!firstJobs){beep();navigator.vibrate&&navigator.vibrate([250,120,250]);toast(fresh.length>1?`${fresh.length} طلبات جديدة متاحة`:'طلب جديد متاح 🔔')}
+    firstJobs=false;
+    if(!$('#ov.on'))render();
+  }catch(e){}
+}
+/* ===== GPS ===== */
+function startGPS(){
+  if(!navigator.geolocation){toast('الجوال ما بيدعم تحديد الموقع');return}
+  if(watchId===null)watchId=navigator.geolocation.watchPosition(p=>{POS=[p.coords.latitude,p.coords.longitude]},e=>{if(e.code===1)toast('لازم تسمح للتطبيق بالموقع عشان الزبون يشوفك')},{enableHighAccuracy:true,maximumAge:5000,timeout:20000});
+  clearInterval(pingT);pingT=setInterval(()=>{if(POS)rpc('driver_ping',{p_lat:POS[0],p_lng:POS[1]}).catch(()=>{})},10000);
+  if('wakeLock' in navigator)navigator.wakeLock.request('screen').then(w=>wake=w).catch(()=>{});
+}
+function stopGPS(){if(watchId!==null)navigator.geolocation.clearWatch(watchId);watchId=null;clearInterval(pingT);pingT=null;wake&&wake.release().catch(()=>{});wake=null}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&ME&&ME.online&&'wakeLock' in navigator)navigator.wakeLock.request('screen').then(w=>wake=w).catch(()=>{})});
+const dist=(a,b)=>{if(!a||!b||b[0]==null)return null;const R=6371,dl=(b[0]-a[0])*Math.PI/180,dn=(b[1]-a[1])*Math.PI/180,x=Math.sin(dl/2)**2+Math.cos(a[0]*Math.PI/180)*Math.cos(b[0]*Math.PI/180)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(x))};
+const km=d=>d==null?'':d<1?Math.round(d*1000)+' م':d.toFixed(1)+' كم';
+const navTo=(ll,q)=>ll&&ll[0]!=null?`https://www.google.com/maps/dir/?api=1&destination=${ll[0]},${ll[1]}`:`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q+' إربد')}`;
+/* ===== sound ===== */
+let AC=null;
+function unlockAudio(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}}
+document.addEventListener('pointerdown',unlockAudio,{passive:true});
+function beep(){if(!AC)return;const t=AC.currentTime;[0,.25].forEach((d,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=i?1320:990;g.gain.setValueAtTime(.0001,t+d);g.gain.exponentialRampToValueAtTime(.5,t+d+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d+.22);o.connect(g).connect(AC.destination);o.start(t+d);o.stop(t+d+.24)})}
+/* ===== render ===== */
+function render(){
+  $('#nav').innerHTML=[['work','🛵','الشغل',JOBS.length],['wallet','💰','المحفظة',0]].map(([k,i,l,n])=>`<button data-t="${k}" class="${tab===k?'on':''}"><span>${i}</span>${l}${n?`<b>${n}</b>`:''}</button>`).join('');
+  $('#nav').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;tab=b.dataset.t;render();scrollTo(0,0)};
+  const top=`<div class="top"><h1>${esc(ME.name)}<small>وصل كابتن</small></h1><button class="sw ${ME.online?'':'off'}" id="onSw"><i></i>${ME.online?'متاح':'غير متاح'}</button></div>`;
+  $('#app').innerHTML=top+(tab==='work'?workHTML():walletHTML());
+  $('#onSw').onclick=toggleOnline;
+  $('#app').onclick=onClick;
+}
+function workHTML(){
+  if(ME.job)return jobHTML(ME.job);
+  if(!ME.online)return `<div class="onl"><button class="big" id="bigOn"><span>⏻</span>ابدأ الشغل</button><b>انت غير متاح</b><p class="muted">اكبس الزر لتصير متاح وتبلش تستلم طلبات. لازم تسمح بالموقع عشان الزبون يشوفك عالخريطة.</p></div>`;
+  return `<div class="onl" style="padding:14px"><div class="big on" style="width:84px;height:84px;font-size:14px;margin-bottom:6px"><span style="font-size:26px">🛵</span></div><b>انت متاح — بنستنى طلبات</b><div class="muted">${POS?'📍 موقعك شغّال':'📍 بنحدد موقعك…'}</div></div>`+
+   (JOBS.length?`<h2>طلبات متاحة <small>${JOBS.length}</small></h2>`+JOBS.map(j=>{const d=dist(POS,[j.r.lat,j.r.lng]);
+    return `<div class="job"><div class="hd">${j.r.logo?`<img src="${esc(j.r.logo)}" alt="" onerror="this.remove()">`:''}<div class="t"><b>${esc(j.r.n)}</b><span class="muted">${esc(j.r.a||'')}${d!=null?' · '+km(d)+' عنك':''}</span></div><div class="fee">${money(j.fee)}</div></div>
+     <div class="kv"><span>📦 ${j.n_items} صنف</span><span>🏠 لـ ${esc(j.area||'—')}</span><span>${j.pay==='cash'?'💵 كاش '+money(j.total):'💳 مدفوع'}</span><span>${j.status==='ready'?'✅ جاهز للاستلام':'⏳ قيد التحضير'+(j.prep?` (${j.prep} د)`:'')}</span></div>
+     <button class="btn full" data-acc="${j.id}" style="margin-top:12px">استلم الطلب</button></div>`}).join(''):`<div class="empty"><div>⏳</div>ما في طلبات هسه. أول ما محل يجهّز طلب بيطلعلك هون مع صوت.</div>`);
+}
+function jobHTML(j){
+  const picked=j.status==='on_the_way'||j.status==='picked_up';
+  const dR=dist(POS,[j.r.lat,j.r.lng]),dC=dist(POS,j.dest_ll);
+  const act=!picked?(!j.arrived?`<button class="btn full" data-act="arrived">📍 وصلت المحل</button>`:j.status==='ready'?`<button class="btn full" data-act="pickup">📦 استلمت الطلب من المحل</button>`:`<div class="wait">⏳ المحل لسا بجهّز الطلب — بس يصير جاهز بيتفعّل زر الاستلام</div>`)
+    :`<button class="btn full" data-act="delivered">✔ سلّمت الطلب للزبون</button>`;
+  return `<div class="job"><div class="hd"><div class="t"><b style="font-size:17px">طلب #${esc(j.id)}</b><span class="muted">${picked?'بالطريق للزبون':j.arrived?'عند المحل':'رايح عالمحل'}</span></div><div class="fee">${money(j.fee)}</div></div>
+   <div class="step"><div class="ic">🍽️</div><div class="x"><b>${esc(j.r.n)}</b><small>${esc(j.r.ad||j.r.a||'')}${dR!=null?' · '+km(dR):''}</small>
+     <div class="lnk"><a target="_blank" rel="noopener" href="${navTo([j.r.lat,j.r.lng],j.r.n)}">🧭 خريطة للمحل</a>${j.r.phone?`<a href="tel:${esc(j.r.phone)}">📞 اتصل بالمحل</a>`:''}</div></div></div>
+   <div class="step"><div class="ic">🏠</div><div class="x"><b>${esc(j.area||'الزبون')}</b><small>${esc(j.addr||'')}${dC!=null?' · '+km(dC):''}</small>
+     <div class="lnk">${j.dest_ll?`<a target="_blank" rel="noopener" href="${navTo(j.dest_ll)}">🧭 خريطة للزبون</a>`:''}<a href="tel:${esc(j.phone)}">📞 اتصل بالزبون</a></div></div></div>
+   <div class="step"><div class="ic">📦</div><div class="x"><b>${j.n_items} صنف</b><small>${(j.items||[]).map(i=>`${i.q}× ${esc(i.n)}${i.o?' ('+esc(i.o)+')':''}`).join('<br>')}</small></div></div>
+   ${j.pay==='cash'?`<div class="cash">💵 استلم من الزبون: ${money(j.total)}</div>`:`<div class="wait" style="color:var(--gr)">💳 مدفوع — ما تاخذ مصاري</div>`}
+   <div style="margin-top:12px">${act}</div>
+   ${!picked?`<button class="btn gray full" data-act="release" style="margin-top:8px">ما بقدر آخذه — رجّعه</button>`:''}</div>`;
+}
+function walletHTML(){
+  const t=ME.today||{};
+  return `<div class="box stat"><div><b>${t.n||0}</b><small>توصيلات اليوم</small></div><div><b style="color:var(--gr)">${money(t.earn)}</b><small>أرباحك اليوم</small></div><div><b style="color:#92400e">${money(t.cash)}</b><small>كاش معك للشركة</small></div></div>
+   <p class="muted" style="margin:0 16px">الكاش اللي استلمته من الزبائن بتسلّمه للشركة، وأرباحك هي رسوم التوصيل.</p>
+   <h2>آخر الطلبات</h2><div class="box">${(ME.history||[]).length?ME.history.map(h=>`<div class="hi"><div class="x"><b>${esc(h.r||'')}</b><div class="muted">#${esc(h.id)} · ${clock(h.at)} · ${h.status==='delivered'?'✔ تم':'✖ ملغي'}</div></div><b style="color:var(--gr)">${h.status==='delivered'?money(h.fee):'—'}</b></div>`).join(''):'<div class="muted">ما في طلبات لسا</div>'}</div>
+   <div class="box"><button class="btn gray full" id="lo">تسجيل خروج</button></div>`;
+}
+async function onClick(e){
+  const big=e.target.closest('#bigOn'),acc=e.target.closest('[data-acc]'),act=e.target.closest('[data-act]'),lo=e.target.closest('#lo');
+  if(big)return toggleOnline();
+  if(lo)return confirmBox('تسجيل خروج؟','خروج',async()=>{if(ME.online)await rpc('driver_set_online',{p_online:false}).catch(()=>{});logout()});
+  if(acc){acc.disabled=true;try{ME=await rpc('driver_accept',{p_code:acc.dataset.acc});toast('الطلب إلك — روح عالمحل 🛵');JOBS=[];render();scrollTo(0,0)}catch(err){toast(errMsg(err));refresh()}return}
+  if(act){const a=act.dataset.act,j=ME.job;
+    const run=async()=>{try{ME=a==='release'?await rpc('driver_release',{p_code:j.id}):await rpc('driver_action',{p_code:j.id,p_action:a});
+      toast({arrived:'تمام، استنى الطلب',pickup:'يلا عالزبون 🛵',delivered:'عاش! تم التوصيل ✔',release:'رجّعنا الطلب'}[a]);await refresh()}catch(err){toast(errMsg(err));refresh()}};
+    if(a==='delivered')return confirmBox(j.pay==='cash'?`سلّمت الطلب واستلمت ${money(j.total)} كاش؟`:'سلّمت الطلب للزبون؟','نعم، تم',run);
+    if(a==='release')return confirmBox('ترجع الطلب لسائق ثاني؟','رجّعه',run);
+    act.disabled=true;run()}
+}
+async function toggleOnline(){
+  unlockAudio();const to=!ME.online;
+  if(!to&&ME.job)return toast('خلّص الطلب اللي معك أول');
+  if(to)startGPS();
+  const go=async()=>{try{ME=await rpc('driver_set_online',{p_online:to,p_lat:POS?POS[0]:null,p_lng:POS?POS[1]:null});if(!to)stopGPS();firstJobs=true;await refresh();render();toast(to?'انت متاح هسه ✅':'انت غير متاح')}catch(e){toast(errMsg(e))}};
+  if(to&&!POS)setTimeout(go,1500);else go();
+}
+function openSheet(){$('#ov').classList.add('on')}
+function closeSheet(){$('#ov').classList.remove('on')}
+$('#ov').onclick=e=>{if(e.target.id==='ov')closeSheet()};
+function confirmBox(msg,ok,fn){$('#sheet').innerHTML=`<p style="font-weight:800;line-height:1.7;font-size:16px">${esc(msg)}</p><div class="acts"><button class="btn gray" onclick="closeSheet()">لا</button><button class="btn" id="cy">${esc(ok)}</button></div>`;
+  $('#cy').onclick=()=>{closeSheet();fn()};openSheet()}
+if(session)start();else showLogin();
+</script>
+</body>
+</html>

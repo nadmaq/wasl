@@ -675,8 +675,8 @@ function renderTrack(id){
     $('#tTl').innerHTML=t('st').map((n,i)=>{const done=s>i||s===4,cur=s===i&&s<4;const tm=o.at+STAGES[i]*o.eta*60000;
       return `<li class="${done||(i===4&&s===4)?'dn':''} ${cur?'cur':''}"><div class="dot">${done||(i===4&&s===4)?'✓':cur?'●':''}</div><div><b>${n}</b><small>${s>=i?clock(tm)+' · ':''}${t('stS')[i]}</small></div></li>`}).join('');
     if(s<0)$('#tTl').innerHTML='';
-    $('#tDrv').style.display=s>=2&&s<4&&o.driver?'':'none';
-    $('#tDrv').innerHTML=`<div class="drv"><div class="av">🛵</div><div style="flex:1"><b>${esc(drvN(o.driver))}</b><div style="font-size:12px;color:var(--mut)">${t('driver')} · ★ 4.9</div></div><a class="btn ghost" style="width:auto;padding:9px 14px" href="tel:0790000000">📞 ${t('call')}</a></div>`;
+    $('#tDrv').style.display=(s>=2||(o.drv_phone&&s>=1))&&s<4&&o.driver?'':'none';
+    $('#tDrv').innerHTML=`<div class="drv"><div class="av">🛵</div><div style="flex:1"><b>${esc(drvN(o.driver))}</b><div style="font-size:12px;color:var(--mut)">${t('driver')} · ★ 4.9</div></div>${o.drv_phone?`<a class="btn ghost" style="width:auto;padding:9px 14px" href="tel:${esc(o.drv_phone)}">📞 ${t('call')}</a>`:''}</div>`;
     drawMap(o,r,s,p);
     $('#tAct').innerHTML=s>=0&&s<2?`<button class="btn gray" id="cOrd">${t('cancel')}</button>`:s===4||s<0?`<button class="btn ghost" id="reO">${t('reorder')}</button>`:'';
     $('#cOrd')&&($('#cOrd').onclick=()=>confirmBox(t('cancelQ'),t('cancel'),()=>rpc('cancel_order',{p_code:o.id,p_token:o.token}).then(n=>{Object.assign(o,keep(n));saveOrders();tick();renderNav()}).catch(e=>toast(errMsg(e)))));
@@ -735,13 +735,13 @@ function drawMap(o,r,s,p){
    map.fitBounds(L.latLngBounds(rt).pad(.25),{maxZoom:16});
    me.map=map;me.rt=rt;me.ready=true;setTimeout(()=>map.invalidateSize(),50);upd(me)
   }).catch(()=>{if(MP!==me)return;me.fail=true;el.classList.remove('real');drawFake(o,r,me.s,p)})}
- MP.s=s;MP.dt=dt;
+ MP.s=s;MP.dt=dt;MP.o=o;
  if(MP.fail)return drawFake(o,r,s,p);
  if(MP.ready)upd(MP);
 }
 function upd(m){const{rt,dt,s}=m;
  if(s>=3){const pt=pointAt(rt,dt);const sub=rt.slice(0,Math.min(rt.length,Math.ceil((rt.length-1)*dt))+0);sub.push(pt);m.done.setLatLngs(sub)}else m.done.setLatLngs([]);
- if(s>=2&&s<4){m.drv.setLatLng(pointAt(rt,dt));if(!m.map.hasLayer(m.drv))m.drv.addTo(m.map)}else if(m.map.hasLayer(m.drv))m.drv.remove();
+ const real=m.o&&m.o.drv_ll;if((s>=2||real)&&s<4){m.drv.setLatLng(real||pointAt(rt,dt));if(!m.map.hasLayer(m.drv))m.drv.addTo(m.map)}else if(m.map.hasLayer(m.drv))m.drv.remove();
 }
 /* ================= router ================= */
 function goBack(){if(goBack.n>1)history.back();else location.hash='#/'}

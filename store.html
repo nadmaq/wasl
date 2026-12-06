@@ -200,7 +200,7 @@ function orderCard(o){
   const map=o.ll?`<a target="_blank" rel="noopener" href="https://www.google.com/maps?q=${o.ll[0]},${o.ll[1]}">📍 افتح الموقع على الخريطة</a><br>`:'';
   return `<div class="oc ${o.status}"><div class="oh"><b>#${esc(o.id)}</b><span class="pill ${o.status}">${STL[o.status]||o.status}</span><span class="sp"></span><span class="muted">${clock(o.at)} · ${ago(o.at)}</span></div>
    ${o.items.map(i=>`<div class="li"><span class="q">${i.q}×</span><div class="x">${esc(i.n)}${i.o?`<small>${esc(i.o)}</small>`:''}${i.note?`<small>📝 ${esc(i.note)}</small>`:''}</div><span>${money(num(i.p)*i.q)}</span></div>`).join('')}
-   <div class="meta"><b style="color:var(--tx)">المجموع: ${money(o.sub)}</b> · ${PAY[o.pay]||''}${o.prep?` · ⏱ ${o.prep} د تحضير`:''}<br>
+   <div class="meta"><b style="color:var(--tx)">المجموع: ${money(o.sub)}</b> · ${PAY[o.pay]||''}${o.prep?` · ⏱ ${o.prep} د تحضير`:''}${!o.demo&&['preparing','ready','picked_up','on_the_way'].includes(o.status)?`<br>🛵 ${o.driver?`السائق: <b style="color:var(--tx)">${esc(o.driver)}</b>${o.drv_phone?` · <a href="tel:${esc(o.drv_phone)}" dir="ltr">${esc(o.drv_phone)}</a>`:''}${o.arrived?' · وصل المحل ✅':''}`:'بانتظار سائق يستلم الطلب…'}`:''}<br>
     📞 <a href="tel:${esc(o.phone)}" dir="ltr">${esc(o.phone)}</a><br>🏠 ${esc(o.area?o.area+' — ':'')}${esc(o.addr)}<br>${map}
     ${o.status==='cancelled'&&o.reason?`<span style="color:var(--rd)">سبب الرفض: ${esc(o.reason==='rejected'?'—':o.reason)}</span>`:''}</div>${act}</div>`;
 }
