@@ -203,13 +203,18 @@ function accHTML(){
   const S=ACC.sum,[f,t]=accRange(),bal=num(ACC.balance);
   const P=[['today','اليوم'],['week','هالأسبوع'],['lweek','الأسبوع الماضي'],['month','هالشهر'],['all','الكل']];
   return `<div class="box" style="margin:12px;text-align:center;background:var(--ol)"><small class="muted">${bal>=0?'رصيدك عند وصل (باقيلك)':'عليك لوصل'}</small><div style="font-size:30px;font-weight:900;color:var(--od)">${money(Math.abs(bal))}</div><small class="muted">وصل بتحوّل مستحقاتك بشكل دوري</small></div>
+   ${ACC.cashback?`<div class="box" style="margin:12px;background:#fff7ed"><div style="display:flex;align-items:center;gap:10px"><div style="font-size:30px">🎁</div><div style="flex:1"><b>الكاش باك تبعك</b><br><small class="muted">وصل بترجعلك ${num(ACC.cashback.pct)}% من عمولتها على كل طلب، وبتنصرف مرة بالسنة (${esc(ACC.cashback.next_pay)})</small></div></div>
+    <div class="lrow"><span>تجمّع هالسنة</span><b>${money(ACC.cashback.year)}</b></div>
+    ${num(ACC.cashback.paid)?`<div class="lrow"><span>استلمت من قبل</span><b>${money(ACC.cashback.paid)}</b></div>`:''}
+    <div class="lrow big"><span>رصيد الكاش باك</span><b style="color:var(--am)">${money(ACC.cashback.balance)}</b></div></div>`:''}
    <div class="chips" style="margin:0 12px" id="accP">${P.map(([k,l])=>`<button data-ap="${k}" class="${accP===k?'on':''}">${l}</button>`).join('')}</div>
    <p class="muted" style="margin:8px 16px">${f?`من ${f} لـ ${t}`:'كل الفترات'} · الطلبات اللي توصّلت</p>
    <div class="box" style="margin:12px">
     <div class="lrow"><span>عدد الطلبات</span><b>${S.orders}</b></div><div class="lrow"><span>المبيعات</span><b>${money(S.sales)}</b></div>
     <div class="lrow"><span>عمولة وصل (${num(ACC.commission)}%)</span><b>− ${money(S.comm)}</b></div><div class="lrow big"><span>صافيك</span><b>${money(S.net)}</b></div>
     ${num(S.self_cash)?`<div class="lrow"><span>كاش قبضته إنت (توصيل المحل)</span><b>− ${money(S.self_cash)}</b></div>`:''}
-    <div class="lrow"><span>دفعات استلمتها من وصل</span><b>${money(ACC.paid)}</b></div></div>
+    <div class="lrow"><span>دفعات استلمتها من وصل</span><b>${money(ACC.paid)}</b></div>
+    ${num(S.cashback)?`<div class="lrow"><span>🎁 كاش باك من هالطلبات (بينصرف سنوياً)</span><b style="color:var(--am)">${money(S.cashback)}</b></div>`:''}</div>
    ${ACC.payouts.length?`<h2>الدفعات</h2><div class="box" style="margin:12px">${ACC.payouts.map(p=>`<div class="lrow"><span>${new Date(p.at).toLocaleDateString('ar-JO')} · ${PM[p.method]||esc(p.method)}${p.note?' · '+esc(p.note):''}</span><b>${money(p.amount)}</b></div>`).join('')}</div>`:''}
    <h2>الطلبات <small>${ACC.orders.length}</small></h2><div class="box" style="margin:12px">
    ${ACC.orders.map(o=>`<div class="lrow"><span>#${esc(o.id)} · ${new Date(o.at).toLocaleDateString('ar-JO')}</span><span>${money(o.sales)} − ${money(o.comm)} = <b>${money(o.net)}</b></span></div>`).join('')||'<p class="muted">ما في طلبات بهالفترة</p>'}</div>`;

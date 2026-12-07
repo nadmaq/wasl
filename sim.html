@@ -301,9 +301,11 @@ function drawReport(){
      <div class="lrow"><span>− حصة السائقين (${num(S.driver_pct)}%)</span><b>${money(t.driver_pay)}</b></div>
      <div class="lrow"><span>رسوم الخدمة</span><b>${money(t.service)}</b></div>
      <div class="lrow" style="font-size:15px"><span><b>دخل الشركة = عمولة + خدمة + (توصيل − حصة السائق)</b></span><b style="color:var(--gr)">${money(t.income)}</b></div>
+     <div class="lrow"><span>🎁 − كاش باك للمطاعم (${num(R.cashback_pct)}% من العمولة، بينصرف سنوياً)</span><b>${money(num(t.commission)*num(R.cashback_pct)/100)}</b></div>
+     <div class="lrow" style="font-size:15px"><span><b>صافي دخل الشركة بعد الكاش باك</b></span><b style="color:var(--gr)">${money(num(t.income)-num(t.commission)*num(R.cashback_pct)/100)}</b></div>
      <div class="lrow"><span>💵 كاش مع السائقين لازم يسلّموه</span><b>${money(cash)}</b></div>`;
   }else if(repTab==='stores'){
-    h=R.stores.length?`<table><tr><th>المطعم</th><th>المنطقة</th><th>طلبات</th><th>مبيعات</th><th>عمولة</th><th>مستحق له</th><th>تحضير</th></tr>${R.stores.map(s=>`<tr><td>${esc(s.n)}</td><td>${esc(s.a)}</td><td>${s.orders}</td><td>${money(s.sales)}</td><td>${money(s.comm)}</td><td><b>${money(s.owed)}</b></td><td>${s.prep??'—'} د</td></tr>`).join('')}</table>`:'<div class="empty">لسا ما في طلبات</div>';
+    h=R.stores.length?`<table><tr><th>المطعم</th><th>المنطقة</th><th>طلبات</th><th>مبيعات</th><th>عمولة</th><th>مستحق له</th><th>🎁 كاش باك</th><th>تحضير</th></tr>${R.stores.map(s=>`<tr><td>${esc(s.n)}</td><td>${esc(s.a)}</td><td>${s.orders}</td><td>${money(s.sales)}</td><td>${money(s.comm)}</td><td><b>${money(s.owed)}</b></td><td>${money(num(s.comm)*num(R.cashback_pct)/100)}</td><td>${s.prep??'—'} د</td></tr>`).join('')}</table>`:'<div class="empty">لسا ما في طلبات</div>';
   }else if(repTab==='areas'){
     h=R.areas.length?`<table><tr><th>المنطقة</th><th>طلبات</th><th>متوسط التوصيل</th><th>ألغوا (ما في سائق)</th></tr>${R.areas.map(a=>`<tr><td>${esc(a.n)}</td><td>${a.orders}</td><td>${a.avg_min??'—'} د</td><td style="color:${a.gave_up?'var(--rd)':''}">${a.gave_up}</td></tr>`).join('')}</table>`:'<div class="empty">لسا ما في طلبات</div>';
   }else{

@@ -325,7 +325,7 @@ function accHTML(){
   const due=ACC.stores.filter(r=>num(r.balance)>0.0005),other=ACC.stores.filter(r=>num(r.balance)<=0.0005);
   const st=r=>`<div class="rr">${r.logo?`<img src="${esc(r.logo)}" alt="" loading="lazy" onerror="this.remove()">`:'<div class="ph">🏪</div>'}<div class="x"><b>${esc(r.n)}</b>
      <span class="muted">${r.orders} طلب · مبيعات ${money(r.sales)} · عمولة ${money(r.comm)}${num(r.paid)?` · دفعنا ${money(r.paid)}`:''}${r.last_paid?` · آخر دفعة ${ago(r.last_paid)}`:''}</span>
-     <div class="tags">${num(r.balance)>0.0005?`<span class="tag a">إله ${money(r.balance)}</span>`:num(r.balance)<-0.0005?`<span class="tag r">عليه ${money(-r.balance)}</span>`:'<span class="tag g">خالص</span>'}</div></div>
+     <div class="tags">${num(r.balance)>0.0005?`<span class="tag a">إله ${money(r.balance)}</span>`:num(r.balance)<-0.0005?`<span class="tag r">عليه ${money(-r.balance)}</span>`:'<span class="tag g">خالص</span>'}${r.cb&&num(r.cb.balance)>0.0005?`<span class="tag t">🎁 كاش باك ${money(r.cb.balance)}</span>`:''}</div></div>
      <div style="display:flex;flex-direction:column;gap:6px;flex:none"><button class="btn" data-pay="${r.b}">دفعة</button><button class="btn ghost" data-led="${r.b}">كشف</button></div></div>`;
   return `<div class="chips" style="margin:12px">${P.map(([k,l])=>`<button data-ap="${k}" class="${accP===k?'on':''}">${l}</button>`).join('')}</div>
    ${accP==='custom'?`<div class="filters"><label class="muted">من</label><input class="inp" type="date" id="af" value="${esc(accFrom)}"><label class="muted">لـ</label><input class="inp" type="date" id="at" value="${esc(accTo)}"><button class="btn" id="ago">عرض</button></div>`:''}
@@ -339,14 +339,19 @@ function accHTML(){
     <div class="tile"><b>${money(S.service)}</b><small>رسوم الخدمة</small></div>
     <div class="tile"><b>${money(S.delivery)}</b><small>رسوم التوصيل</small></div>
     <div class="tile"><b>${money(S.driver_pay)}</b><small>حصة السواقين</small></div>
-    <div class="tile" style="background:var(--ol)"><b style="color:var(--od)">${money(S.income)}</b><small>صافي دخل الشركة</small></div></div>
+    <div class="tile"><b>${money(S.cashback)}</b><small>🎁 كاش باك للمحلات (${num(ACC.cashback_pct)}% من العمولة)</small></div>
+    <div class="tile" style="background:var(--ol)"><b style="color:var(--od)">${money(S.income)}</b><small>صافي دخل الشركة (بعد الكاش باك)</small></div></div>
    <h2>هسه</h2><div class="tiles">
     <div class="tile"><b style="color:var(--am)">${money(N.cash_with_drivers)}</b><small>كاش مع السواقين لسا ما انسلّم</small></div>
     <div class="tile"><b style="color:var(--rd)">${money(N.owed_stores)}</b><small>مستحق للمحلات</small></div>
-    <div class="tile"><b style="color:var(--rd)">${money(N.owed_drivers)}</b><small>أرباح للسواقين لسا ما انصرفت</small></div></div>
+    <div class="tile"><b style="color:var(--rd)">${money(N.owed_drivers)}</b><small>أرباح للسواقين لسا ما انصرفت</small></div>
+    <div class="tile"><b style="color:var(--am)">${money(N.owed_cashback)}</b><small>🎁 كاش باك متراكم للمحلات (بينصرف سنوياً)</small></div></div>
    <div class="box" style="margin:12px"><b>حصة السائق من رسوم التوصيل</b><p class="muted">بتنطبق على الطلبات اللي بتتوصّل من هسه وطالع. الطلبات القديمة ما بتتغيّر.</p>
     <div class="row" style="align-items:center"><input class="inp" id="dpct" inputmode="decimal" dir="ltr" value="${num(ACC.driver_pct)}" style="max-width:110px"><b>%</b>
      ${[100,80,70,60,50].map(v=>`<button class="btn ghost" data-pct="${v}" style="flex:none;padding:8px 10px">${v}%</button>`).join('')}<button class="btn" id="spct" style="flex:none">حفظ</button></div></div>
+   <div class="box" style="margin:12px"><b>🎁 الكاش باك للمحلات</b><p class="muted">نسبة من عمولة وصل بترجع للمحل، بتتجمّع على كل طلب بيتوصّل وبتنصرف مرة بالسنة (بداية كانون الثاني). بتنطبق على الطلبات من هسه وطالع.</p>
+    <div class="row" style="align-items:center"><input class="inp" id="cbp" inputmode="decimal" dir="ltr" value="${num(ACC.cashback_pct)}" style="max-width:110px"><b>%</b>
+     ${[0,5,10,15,20].map(v=>`<button class="btn ghost" data-cbp="${v}" style="flex:none;padding:8px 10px">${v}%</button>`).join('')}<button class="btn" id="scbp" style="flex:none">حفظ</button></div></div>
    <h2>المحلات — إلهم مصاري <small>${due.length}</small></h2>${due.map(st).join('')||'<div class="empty">ما في مستحقات ✅</div>'}
    ${other.length?`<h2>محلات ثانية</h2>${other.map(st).join('')}`:''}
    <h2>السواقين</h2>${ACC.drivers.map(d=>{const net=num(d.cash)-num(d.owed);return `<div class="rr"><div class="ph">🛵</div><div class="x"><b>${esc(d.name)}</b>
@@ -368,10 +373,31 @@ function payoutSheet(r){
 const PM={cash:'كاش',cliq:'كليك',bank:'تحويل'};
 async function ledgerSheet(id){
   const[f,t]=accRange();let L;try{L=await rpc('admin_store_ledger',{p_id:id,p_from:f,p_to:t})}catch(e){return toast(errMsg(e))}
-  $('#sheet').innerHTML=ledgerHTML(L,f,t)+`<div class="acts" style="margin-top:12px"><button class="btn" data-pay="${id}">سجّل دفعة</button><button class="btn gray" onclick="closeSheet()">رجوع</button></div>`;
+  const cb=L.cashback;
+  $('#sheet').innerHTML=ledgerHTML(L,f,t)+`<div class="acts" style="margin-top:12px"><button class="btn" data-pay="${id}">سجّل دفعة</button>${cb&&num(cb.balance)>0.0005?`<button class="btn amber" data-cbpay="${id}">🎁 صرف الكاش باك</button>`:''}<button class="btn gray" onclick="closeSheet()">رجوع</button></div>`;
   $('#sheet').onclick=async e=>{const b=e.target.closest('[data-pay]');if(b)return payoutSheet(ACC.stores.find(r=>r.b===+b.dataset.pay));
+    const c=e.target.closest('[data-cbpay]');if(c)return cashbackSheet(L);
+    const cd=e.target.closest('[data-cbdel]');if(cd)return confirmBox('حذف صرفة الكاش باك؟ (مسموح بس آخر 24 ساعة)','حذف',async()=>{try{await rpc('admin_cashback_pay_delete',{p_id:+cd.dataset.cbdel});toast('انحذفت');await loadAcc();render();ledgerSheet(id)}catch(err){toast(errMsg(err))}});
     const d=e.target.closest('[data-pdel]');if(d)confirmBox('حذف هاي الدفعة؟ (مسموح بس لدفعات آخر 24 ساعة)','حذف',async()=>{try{await rpc('admin_store_payout_delete',{p_id:+d.dataset.pdel});toast('انحذفت');await loadAcc();render()}catch(err){toast(errMsg(err))}})};
   openSheet();
+}
+function cashbackSheet(L){
+  const cb=L.cashback;
+  $('#sheet').innerHTML=`<h3>🎁 صرف الكاش باك لـ ${esc(L.n)}</h3><p class="muted">الرصيد المتراكم: <b>${money(cb.balance)}</b> (${num(cb.pct)}% من عمولة وصل). موعد الصرف المعتاد ${esc(cb.next_pay)}.</p>
+   <label class="lb">المبلغ (د.أ)</label><input class="inp" id="ca" inputmode="decimal" dir="ltr" value="${Math.round(num(cb.balance)*1000)/1000}">
+   <label class="lb">ملاحظة (اختياري)</label><input class="inp" id="cn" placeholder="مثلاً: كاش باك سنة ${new Date().getFullYear()}" maxlength="200">
+   <div class="acts" style="margin-top:14px"><button class="btn gray" id="cback">رجوع</button><button class="btn" id="cok">سجّل الصرف</button></div>`;
+  $('#sheet').onclick=null;$('#cback').onclick=()=>ledgerSheet(L.b);
+  $('#cok').onclick=async()=>{try{await rpc('admin_cashback_pay',{p_id:L.b,p_amount:num($('#ca').value),p_note:$('#cn').value});toast('انسجّل صرف الكاش باك');await loadAcc();render();ledgerSheet(L.b)}catch(e){toast(errMsg(e))}};
+}
+function cashbackHTML(cb,store){
+  if(!cb)return '';
+  return `<div class="box" style="background:#fff7ed;box-shadow:none;margin:8px 0"><b>🎁 الكاش باك (${num(cb.pct)}% من عمولة وصل)</b>
+    <div class="lrow"><span>تجمّع هالسنة</span><b>${money(cb.year)}</b></div>
+    <div class="lrow"><span>مجموع اللي تجمّع</span><b>${money(cb.earned)}</b></div>
+    <div class="lrow"><span>${store?'استلمته':'انصرف'}</span><b>${money(cb.paid)}</b></div>
+    <div class="lrow big"><span>${store?'رصيدك':'الرصيد'} — بينصرف ${esc(cb.next_pay)}</span><b style="color:var(--am)">${money(cb.balance)}</b></div>
+    ${cb.pays.length?cb.pays.map(p=>`<div class="lrow"><span>${new Date(p.at).toLocaleDateString('ar-JO')} · صرف${p.note?' · '+esc(p.note):''}</span><b>${money(p.amount)}${!store&&Date.now()-p.at<864e5?` <button class="ib" data-cbdel="${p.id}" title="حذف" style="width:26px;height:26px;font-size:12px">✕</button>`:''}</b></div>`).join(''):''}</div>`;
 }
 function ledgerHTML(L,f,t,store){
   const S=L.sum;
@@ -382,6 +408,7 @@ function ledgerHTML(L,f,t,store){
     ${num(S.self_cash)?`<div class="lrow"><span>كاش قبضه المحل بنفسه</span><b>− ${money(S.self_cash)}</b></div>`:''}
     <div class="lrow"><span>دفعات ${store?'استلمتها':'دفعناها'} بالفترة</span><b>− ${money(L.paid)}</b></div>
     <div class="lrow big"><span>${num(L.balance)>=0?(store?'باقيلك عند وصل':'باقيله'):(store?'عليك لوصل':'عليه')} (كل الفترات)</span><b style="color:var(--od)">${money(Math.abs(num(L.balance)))}</b></div></div>
+   ${cashbackHTML(L.cashback,store)}
    ${L.payouts.length?`<h4 style="margin:12px 0 4px">الدفعات</h4>${L.payouts.map(p=>`<div class="lrow"><span>${new Date(p.at).toLocaleDateString('ar-JO')} · ${PM[p.method]||esc(p.method)}${p.note?' · '+esc(p.note):''}</span><b>${money(p.amount)}${!store&&Date.now()-p.at<864e5?` <button class="ib" data-pdel="${p.id}" title="حذف" style="width:26px;height:26px;font-size:12px">✕</button>`:''}</b></div>`).join('')}`:''}
    <h4 style="margin:12px 0 4px">الطلبات (${L.orders.length})</h4>
    ${L.orders.map(o=>`<div class="lrow"><span>#${esc(o.id)} · ${new Date(o.at).toLocaleDateString('ar-JO')}${o.self?' · توصيل المحل':''}</span><span>${money(o.sales)} − ${money(o.comm)} = <b>${money(o.net)}</b></span></div>`).join('')||'<p class="muted">ما في طلبات بالفترة</p>'}`;
@@ -399,6 +426,8 @@ async function onClick(e){
   if(b=g('[data-ap]')){accP=b.dataset.ap;if(accP!=='custom'){await loadAcc()}return render()}
   if(g('#ago')){accFrom=$('#af').value;accTo=$('#at').value;await loadAcc();return render()}
   if(b=g('[data-pct]')){$('#dpct').value=b.dataset.pct;return}
+  if(b=g('[data-cbp]')){$('#cbp').value=b.dataset.cbp;return}
+  if(g('#scbp')){try{await rpc('admin_set_settings',{p:{cashback_pct:num($('#cbp').value)}});toast('انحفظت نسبة الكاش باك');await loadAcc();render()}catch(err){toast(errMsg(err))}return}
   if(g('#spct')){try{await rpc('admin_set_settings',{p:{driver_pct:num($('#dpct').value)}});toast('انحفظت النسبة');await loadAcc();render()}catch(err){toast(errMsg(err))}return}
   if(b=g('[data-pay]'))return payoutSheet(ACC.stores.find(r=>r.b===+b.dataset.pay));
   if(b=g('[data-led]'))return ledgerSheet(+b.dataset.led);
