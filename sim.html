@@ -107,7 +107,7 @@ function needLogin(){
   $('#app').innerHTML=`<div class="empty" style="padding-top:28vh"><div style="font-size:44px">🔒</div><p>المحاكاة لمدراء الشركة بس.<br>سجّل دخول من لوحة الشركة أول، وبعدين ارجع لهون.</p><a class="btn" href="/admin">لوحة الشركة</a></div>`;
 }
 /* ===== state ===== */
-let S=null,R=null,MAP=null,DRV=new Map(),OL=null,busy=false,lastTick=0,loopT=null,repT=null,repTab='acc',startHour=11;
+let RL=null,RN=-1,RLL=null,S=null,R=null,MAP=null,DRV=new Map(),OL=null,busy=false,lastTick=0,loopT=null,repT=null,repTab='acc',startHour=11;
 const STC={idle:'#16a34a',to_rest:'#f59e0b',wait:'#ea580c',to_cust:'#2563eb'};
 const STN={idle:'متاح',to_rest:'رايح عالمطعم',wait:'بيستنى الأكل',to_cust:'رايح للزبون'};
 const OSN={placed:'جديد',preparing:'بيتحضّر',ready:'جاهز',on_the_way:'بالطريق'};
@@ -134,6 +134,7 @@ function shell(){
       <button class="btn big" id="play">▶️ تشغيل</button>
       <div class="fld"><label>سرعة الوقت</label><div class="chips" id="spd">${[1,5,10,20,60].map(v=>`<button data-v="${v}">×${v}</button>`).join('')}</div></div>
       <div class="fld"><label>السيناريو</label><div class="chips" id="scn">${Object.entries(SCN).map(([k,l])=>`<button data-v="${k}">${l}</button>`).join('')}</div></div>
+      <div class="fld"><label>مطاعم شغالة <span id="nrT" style="font-weight:500"></span></label><div style="display:flex;gap:5px;align-items:center"><input class="inp" id="nr" type="number" min="1" max="2000" style="width:90px"><div class="chips" id="nrc">${[25,50,100,300].map(v=>`<button data-v="${v}">${v}</button>`).join('')}<button data-v="all">الكل</button></div></div></div>
       <div class="fld"><label>عدد السائقين</label><input class="inp" id="nd" type="number" min="1" max="400"></div>
       <div class="fld"><label>طلبات باليوم</label><input class="inp" id="dl" type="number" min="10" max="50000" step="100"></div>
       <div class="fld"><label>رسوم التوصيل</label><input class="inp" id="fee" type="number" min="0" max="10" step="0.25" style="width:90px"></div>
@@ -148,7 +149,7 @@ function shell(){
    <div class="grid">
     <div>
       <div id="map"></div>
-      <div class="leg"><span><i style="background:${STC.idle}"></i>سائق متاح</span><span><i style="background:${STC.to_rest}"></i>رايح عالمطعم</span><span><i style="background:${STC.wait}"></i>بيستنى الأكل</span><span><i style="background:${STC.to_cust}"></i>رايح للزبون</span><span><i style="background:#fff;box-shadow:0 0 0 2px #dc2626"></i>مطعم عنده طلب</span><span><i style="background:#a855f7"></i>زبون بيستنى</span></div>
+      <div class="leg"><span><i style="background:${STC.idle}"></i>سائق متاح</span><span><i style="background:${STC.to_rest}"></i>رايح عالمطعم</span><span><i style="background:${STC.wait}"></i>بيستنى الأكل</span><span><i style="background:${STC.to_cust}"></i>رايح للزبون</span><span><i style="background:#fff;box-shadow:0 0 0 2px #dc2626"></i>مطعم عنده طلب</span><span><i style="background:#a855f7"></i>زبون بيستنى</span><span><i style="background:#94a3b8"></i>مطعم شغال</span></div>
       <div class="box" style="margin-top:12px"><h3>📈 الطلبات حسب الساعة <small>(الرقم فوق العمود = متوسط دقائق التوصيل)</small></h3><div class="bars" id="bars"></div><div class="hrs">${Array.from({length:24},(_,h)=>`<span>${h%3===0?h:''}</span>`).join('')}</div></div>
     </div>
     <div>
@@ -166,9 +167,10 @@ function shell(){
   $('#play').onclick=()=>control({running:!S.running});
   $('#spd').onclick=e=>{const b=e.target.closest('[data-v]');if(b)control({speed:+b.dataset.v})};
   $('#scn').onclick=e=>{const b=e.target.closest('[data-v]');if(b)control({scenario:b.dataset.v})};
-  $('#apply').onclick=()=>control({n_drivers:+$('#nd').value,daily:+$('#dl').value,fee:+$('#fee').value,driver_pct:+$('#pct').value},'تم الحفظ');
+  $('#nrc').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;$('#nr').value=b.dataset.v==='all'?S.rest_total:b.dataset.v;control({n_rest:+$('#nr').value},'صار في '+$('#nr').value+' مطعم شغال')};
+  $('#apply').onclick=()=>control({n_rest:+$('#nr').value,n_drivers:+$('#nd').value,daily:+$('#dl').value,fee:+$('#fee').value,driver_pct:+$('#pct').value},'تم الحفظ');
   $('#reset').onclick=async()=>{if(!confirm('تمسح كل بيانات المحاكاة وتبدأ يوم جديد؟'))return;startHour=+$('#hr').value;
-    busy=true;try{S=await rpc('sim_reset',{p:{n_drivers:+$('#nd').value,daily:+$('#dl').value,fee:+$('#fee').value,driver_pct:+$('#pct').value,hour:startHour}});DRV.forEach(m=>m.remove());DRV.clear();draw(true);await loadReport();toast('بدأنا من جديد')}catch(e){toast('خطأ: '+e.message)}busy=false};
+    busy=true;try{S=await rpc('sim_reset',{p:{n_rest:+$('#nr').value,n_drivers:+$('#nd').value,daily:+$('#dl').value,fee:+$('#fee').value,driver_pct:+$('#pct').value,hour:startHour}});DRV.forEach(m=>m.remove());DRV.clear();draw(true);await loadReport();toast('بدأنا من جديد')}catch(e){toast('خطأ: '+e.message)}busy=false};
   $('#rtabs').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;repTab=b.dataset.v;drawReport()};
   initMap();draw(true);
 }
@@ -197,6 +199,8 @@ function draw(full){
   document.querySelectorAll('#spd button').forEach(b=>b.classList.toggle('on',+b.dataset.v===S.speed));
   document.querySelectorAll('#scn button').forEach(b=>b.classList.toggle('on',b.dataset.v===S.scenario));
   if(full||document.activeElement?.tagName!=='INPUT'){
+    if(document.activeElement?.id!=='nr')$('#nr').value=S.n_rest;$('#nrT').textContent=`(من ${S.rest_total}، الأشهر أولاً)`;
+    document.querySelectorAll('#nrc button').forEach(b=>b.classList.toggle('on',b.dataset.v==='all'?S.n_rest>=S.rest_total:+b.dataset.v===S.n_rest));
     if(document.activeElement?.id!=='nd')$('#nd').value=S.n_drivers;if(document.activeElement?.id!=='dl')$('#dl').value=S.daily;
     if(document.activeElement?.id!=='fee')$('#fee').value=num(S.fee);if(document.activeElement?.id!=='pct')$('#pct').value=num(S.driver_pct)}
   const busyN=f.to_rest+f.wait+f.to_cust,util=f.online?Math.round(100*busyN/f.online):0;
@@ -210,6 +214,7 @@ function draw(full){
     [int(k.no_driver),'أكل جاهز بلا سائق',k.no_driver>5?'bad':k.no_driver>0?'warn':''],
     [k.wait_driver!=null?k.wait_driver+' د':'—','الأكل بيستنى السائق'],
     [util+'%','نسبة انشغال السائقين',util>85?'bad':util<35?'warn':'good'],
+    [int(S.n_rest),'مطاعم شغالة'],[S.n_rest?(k.orders/S.n_rest).toFixed(1):'—','طلبات لكل مطعم اليوم'],
     [money(k.sales),'مبيعات المطاعم'],[money(k.income),'دخل الشركة اليوم','good']];
   $('#tiles').innerHTML=T.map(([v,l,c])=>`<div class="tile ${c||''}"><b>${v}</b><small>${l}</small></div>`).join('');
   // fleet bar
@@ -228,6 +233,7 @@ function draw(full){
   else if(util<35&&f.online>10&&k.orders>20)A.push(['warn',`💤 ${100-util}% من السائقين فاضيين. ممكن تقلل السائقين بهالوقت وتوفر.`]);
   if(k.avg_min&&k.avg_min<=32&&lateP<=3&&k.no_driver===0)A.push(['good',`✅ الوضع ممتاز: متوسط التوصيل ${k.avg_min} دقيقة، والتأخير ${lateP}%.`]);
   if(k.wait_food>8)A.push(['info',`⏱️ السائق بيستنى الأكل بالمطعم ${k.wait_food} دقيقة بالمتوسط.`]);
+  if(S.n_rest<S.rest_total)A.push(['info',`🏪 شغال <b>${S.n_rest}</b> مطعم من ${S.rest_total}. نفس عدد الطلبات بيتوزع عليهم، فكل مطعم عليه حوالي <b>${(k.orders/Math.max(1,S.n_rest)).toFixed(1)}</b> طلب اليوم.`]);
   const perDrv=f.online?(k.delivered/Math.max(1,f.total)).toFixed(1):0;
   A.push(['info',`📦 كل سائق وصّل بالمتوسط <b>${perDrv}</b> طلب اليوم، وطلع معه حوالي <b>${money(perDrv*num(S.fee)*num(S.driver_pct)/100)}</b>.`]);
   $('#alerts').innerHTML=A.map(([c,t])=>`<div class="a-${c}">${t}</div>`).join('');
@@ -241,11 +247,16 @@ function initMap(){
   loadLeaflet().then(()=>{
     MAP=L.map('map',{preferCanvas:true,zoomControl:true}).setView([32.545,35.857],13);
     L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{subdomains:'abcd',maxZoom:19,attribution:'© OpenStreetMap © CARTO'}).addTo(MAP);
-    MAP.attributionControl.setPrefix('');OL=L.layerGroup().addTo(MAP);drawMap(true);
+    MAP.attributionControl.setPrefix('');RLL=L.layerGroup().addTo(MAP);OL=L.layerGroup().addTo(MAP);drawMap(true);
   }).catch(()=>{$('#map').innerHTML='<div class="empty">تعذّر تحميل الخريطة</div>'});
 }
+async function drawRests(){
+  if(!MAP||!S||RN===S.n_rest)return;RN=S.n_rest;
+  try{RL=await rpc('sim_rests')}catch(e){RN=-1;return}
+  RLL.clearLayers();RL.forEach(([la,lo,n,a])=>L.circleMarker([la,lo],{radius:2.5,weight:0,fillColor:'#475569',fillOpacity:.45}).bindTooltip(`${esc(n)} · ${esc(a)}`).addTo(RLL));
+}
 function drawMap(){
-  if(!MAP||!S)return;
+  if(!MAP||!S)return;drawRests();
   const seen=new Set();
   S.drivers.forEach(([id,la,lo,st])=>{seen.add(id);let m=DRV.get(id);
     if(!m){m=L.circleMarker([la,lo],{radius:5.5,weight:1.5,color:'#fff',fillOpacity:1,fillColor:STC[st]}).addTo(MAP);DRV.set(id,m)}
