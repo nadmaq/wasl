@@ -6,6 +6,9 @@ on:
     paths: ['mobile/**', '.github/workflows/mobile-android.yml']
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   apk:
     runs-on: ubuntu-latest
@@ -30,7 +33,17 @@ jobs:
       - name: Build debug APK
         working-directory: mobile/${{ matrix.app }}/android
         run: ./gradlew assembleDebug --no-daemon
+      - name: Name the APK
+        run: cp mobile/${{ matrix.app }}/android/app/build/outputs/apk/debug/app-debug.apk wasl-${{ matrix.app }}.apk
       - uses: actions/upload-artifact@v4
         with:
           name: wasl-${{ matrix.app }}-apk
-          path: mobile/${{ matrix.app }}/android/app/build/outputs/apk/debug/app-debug.apk
+          path: wasl-${{ matrix.app }}.apk
+      - name: Publish to the android-test release (direct download on the phone)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: android-test
+          name: Android test builds
+          prerelease: true
+          body: Test builds for trying the apps on an Android phone. Not for the store.
+          files: wasl-${{ matrix.app }}.apk
