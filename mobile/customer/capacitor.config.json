@@ -1,0 +1,24 @@
+{
+  "appId": "app.wasl.delivery",
+  "appName": "وصل",
+  "webDir": "www",
+  "server": {
+    "url": "https://wasl-delivery-kappa.vercel.app/",
+    "allowNavigation": [
+      "wasl-delivery-kappa.vercel.app",
+      "pjkgytjvjrynbmzmbjte.supabase.co"
+    ],
+    "errorPath": "offline.html"
+  },
+  "backgroundColor": "#3a83e6",
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 800,
+      "backgroundColor": "#3a83e6",
+      "showSpinner": false
+    }
+  },
+  "ios": {
+    "contentInset": "automatic"
+  }
+}

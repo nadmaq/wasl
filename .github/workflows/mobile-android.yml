@@ -1,0 +1,36 @@
+name: Android test builds
+
+on:
+  push:
+    branches: [release]
+    paths: ['mobile/**', '.github/workflows/mobile-android.yml']
+  workflow_dispatch:
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        app: [customer, partners]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Install
+        working-directory: mobile
+        run: npm ci
+      - name: Sync web config into the native project
+        working-directory: mobile/${{ matrix.app }}
+        run: npx cap sync android
+      - name: Build debug APK
+        working-directory: mobile/${{ matrix.app }}/android
+        run: ./gradlew assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wasl-${{ matrix.app }}-apk
+          path: mobile/${{ matrix.app }}/android/app/build/outputs/apk/debug/app-debug.apk

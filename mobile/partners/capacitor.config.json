@@ -1,0 +1,24 @@
+{
+  "appId": "app.wasl.partners",
+  "appName": "وصل شركاء",
+  "webDir": "www",
+  "server": {
+    "url": "https://wasl-delivery-kappa.vercel.app/partners",
+    "allowNavigation": [
+      "wasl-delivery-kappa.vercel.app",
+      "pjkgytjvjrynbmzmbjte.supabase.co"
+    ],
+    "errorPath": "offline.html"
+  },
+  "backgroundColor": "#111827",
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 800,
+      "backgroundColor": "#111827",
+      "showSpinner": false
+    }
+  },
+  "ios": {
+    "contentInset": "automatic"
+  }
+}

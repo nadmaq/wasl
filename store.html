@@ -139,7 +139,7 @@ function showLogin(mode){
     <label class="lb">كلمة السر</label><input class="inp" id="pw" type="password" dir="ltr" autocomplete="${mode==='reg'?'new-password':'current-password'}">
     ${mode==='reg'?``:''}
     <div class="err" id="aerr"></div>
-    <button class="btn full" id="go" style="margin-top:14px">${mode==='reg'?'سجّل المحل وادخل':'دخول'}</button>
+    <button class="btn full" id="go" style="margin-top:14px">${mode==='reg'?'سجّل المحل وادخل':'دخول'}</button>${localStorage.getItem('wasl_partner_role')?`<a href="/partners?pick=1" style="display:block;text-align:center;margin-top:14px;color:#667085;font-size:14px">↩︎ أنا سائق مش صاحب محل</a>`:''}
    </div>
    <p class="muted" style="text-align:center">${mode==='reg'?'كل محل إله حساب واحد. لو محلك مسجّل من قبل تواصل مع وصل.':'ما عندك حساب؟ اختار «تسجيل محل جديد».'}</p></div>`;
   $('.seg').onclick=e=>{const b=e.target.closest('[data-m]');if(b)showLogin(b.dataset.m)};

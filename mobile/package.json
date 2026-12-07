@@ -1,0 +1,11 @@
+{
+  "name": "wasl-mobile",
+  "private": true,
+  "scripts": {
+    "sync": "npm run sync -w customer && npm run sync -w partners"
+  },
+  "workspaces": [
+    "customer",
+    "partners"
+  ]
+}

@@ -143,7 +143,7 @@ function showLogin(mode){
     <label class="lb">رقم جوالك</label><input class="inp" id="ph" dir="ltr" inputmode="tel" placeholder="07XXXXXXXX" autocomplete="username">
     <label class="lb">كلمة السر</label><input class="inp" id="pw" type="password" dir="ltr" autocomplete="${mode==='reg'?'new-password':'current-password'}">
     ${mode==='reg'?``:''}
-    <div class="err" id="aerr"></div><button class="btn full" id="go" style="margin-top:14px">${mode==='reg'?'سجّل وادخل':'دخول'}</button></div></div>`;
+    <div class="err" id="aerr"></div><button class="btn full" id="go" style="margin-top:14px">${mode==='reg'?'سجّل وادخل':'دخول'}</button>${localStorage.getItem('wasl_partner_role')?`<a href="/partners?pick=1" style="display:block;text-align:center;margin-top:14px;color:#667085;font-size:14px">↩︎ أنا صاحب محل مش سائق</a>`:''}</div></div>`;
   $('.seg').onclick=e=>{const b=e.target.closest('[data-m]');if(b)showLogin(b.dataset.m)};
   const go=async()=>{const ph=$('#ph').value.replace(/\D/g,''),pw=$('#pw').value,err=$('#aerr');err.textContent='';
     if(!/^07\d{8}$/.test(ph))return err.textContent=ERR.bad_phone;

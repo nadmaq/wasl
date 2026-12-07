@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">وصل شركاء</string>
+    <string name="title_activity_main">وصل شركاء</string>
+    <string name="package_name">app.wasl.partners</string>
+    <string name="custom_url_scheme">app.wasl.partners</string>
+</resources>
