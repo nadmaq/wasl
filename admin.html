@@ -176,7 +176,7 @@ function render(){
     if(tab==='rests'&&!RST.length)RST=await rpc('admin_restaurants',{p_q:rQ,p_filter:rF}).catch(()=>[]);
     if(tab==='dash'||tab==='drivers')OV=await rpc('admin_overview').catch(()=>OV);
     render()};
-  const top=`<div class="top"><h1>وصل — لوحة الشركة<small>${esc(OV&&OV.me||'')}</small></h1><button class="ib" id="lo" title="خروج">🚪</button></div>`;
+  const top=`<div class="top"><h1>وصل — لوحة الشركة<small>${esc(OV&&OV.me||'')}</small></h1><a class="ib" href="/sim" title="محاكاة إربد" style="text-decoration:none">🧪</a><button class="ib" id="lo" title="خروج">🚪</button></div>`;
   if(tab!=='dash'){MAP&&MAP.remove();MAP=null}
   $('#app').innerHTML=top+(tab==='dash'?dashHTML():tab==='orders'?ordersHTML():tab==='rests'?restsHTML():tab==='acc'?accHTML():driversHTML());
   $('#lo').onclick=()=>confirmBox('تسجيل خروج؟','خروج',logout);

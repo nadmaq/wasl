@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#3a83e6">
+<meta name="robots" content="noindex">
+<title>وصل – محاكاة إربد</title>
+<style>
+:root{--o:#3a83e6;--o2:#6ea8f5;--od:#2563c4;--ol:#e3eefc;--bg:#ebf1f8;--card:#fbfdff;--tx:#1b2433;--mut:#667085;--bd:#dfe6f0;--gr:#16a34a;--rd:#dc2626;--am:#d97706;--r:16px;--sh:0 2px 12px rgba(30,64,120,.08)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,"Noto Sans Arabic",sans-serif;background:var(--bg);color:var(--tx);font-size:14.5px;min-height:100vh}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;touch-action:manipulation}
+.top{position:sticky;top:0;z-index:1000;background:var(--o);color:#fff;padding:10px 14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.top h1{font-size:16px;margin:0;flex:1;min-width:160px}
+.top h1 small{display:block;font-size:11.5px;opacity:.85;font-weight:500}
+.clk{font-size:24px;font-weight:900;font-variant-numeric:tabular-nums;letter-spacing:.5px}
+.clk small{font-size:12px;font-weight:600;opacity:.85;margin-inline-start:6px}
+.badge{background:rgba(255,255,255,.2);border-radius:99px;padding:4px 12px;font-weight:800;font-size:13px}
+.badge.on{background:#bbf7d0;color:#14532d}
+.ib{background:rgba(255,255,255,.18);color:#fff;border-radius:10px;padding:7px 12px;font-weight:700;text-decoration:none;font-size:13px}
+.wrap{max-width:1400px;margin:auto;padding:10px}
+.grid{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:1000px){.grid{grid-template-columns:minmax(0,1.5fr) minmax(360px,1fr)}}
+.box{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:14px}
+.box h3{margin:0 0 10px;font-size:15px;display:flex;align-items:center;gap:8px}
+.box h3 small{color:var(--mut);font-weight:500;font-size:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--o);color:#fff;border-radius:12px;padding:10px 16px;font-weight:800;font-size:14px}
+.btn.big{font-size:16px;padding:12px 22px}.btn.gray{background:var(--bg);color:var(--tx)}.btn.red{background:#fee2e2;color:var(--rd)}.btn.green{background:var(--gr)}
+.btn:disabled{opacity:.5}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.fld{display:flex;flex-direction:column;gap:4px}
+.fld label{font-size:12px;font-weight:700;color:var(--mut)}
+.inp,select{border:1.5px solid var(--bd);border-radius:10px;padding:8px 10px;background:var(--card);outline:none;width:110px}
+.inp:focus{border-color:var(--o)}
+.chips{display:flex;gap:5px;flex-wrap:wrap}
+.chips button{border:1.5px solid var(--bd);border-radius:99px;padding:6px 11px;font-weight:700;font-size:13px;background:var(--card)}
+.chips button.on{border-color:var(--o);background:var(--ol);color:var(--od)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.tile{background:var(--card);border-radius:14px;box-shadow:var(--sh);padding:10px 12px}
+.tile b{display:block;font-size:21px;font-variant-numeric:tabular-nums}.tile small{color:var(--mut);font-size:12px}
+.tile.warn{background:#fff7ed}.tile.bad{background:#fef2f2}.tile.good{background:#f0fdf4}
+#map{height:62vh;min-height:380px;border-radius:var(--r);overflow:hidden;box-shadow:var(--sh);background:#e5e7eb}
+.leg{display:flex;gap:12px;flex-wrap:wrap;font-size:12.5px;color:var(--mut);margin:8px 4px 0}
+.leg i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-inline-end:4px;vertical-align:-1px;border:1.5px solid #fff;box-shadow:0 0 0 1px #0002}
+.fleet{display:flex;height:22px;border-radius:99px;overflow:hidden;background:var(--bg);margin:6px 0 4px}
+.fleet div{height:100%;transition:width .5s}
+.bars{display:flex;align-items:flex-end;gap:3px;height:120px;padding-top:6px}
+.bars div{flex:1;background:var(--o2);border-radius:4px 4px 0 0;position:relative;min-height:2px}
+.bars div.now{background:var(--o)}
+.bars div span{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);font-size:10px;color:var(--mut);white-space:nowrap}
+.hrs{display:flex;gap:3px;font-size:10px;color:var(--mut);margin-top:3px}.hrs span{flex:1;text-align:center}
+.alerts div{padding:9px 12px;border-radius:12px;margin-bottom:6px;font-size:13.5px;line-height:1.6}
+.alerts .a-bad{background:#fef2f2;color:#991b1b}.alerts .a-warn{background:#fff7ed;color:#9a3412}.alerts .a-good{background:#f0fdf4;color:#166534}.alerts .a-info{background:var(--ol);color:var(--od)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:start;color:var(--mut);font-weight:700;font-size:12px;padding:6px 4px;border-bottom:1px solid var(--bd)}
+td{padding:6px 4px;border-bottom:1px dashed var(--bd);font-variant-numeric:tabular-nums}
+tr:last-child td{border:0}
+.lrow{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px dashed var(--bd)}.lrow:last-child{border:0}
+.lrow b{font-variant-numeric:tabular-nums}
+.muted{color:var(--mut);font-size:12.5px}
+.tabs{display:flex;gap:4px;background:var(--bg);border-radius:12px;padding:4px;margin-bottom:10px}
+.tabs button{flex:1;padding:7px;border-radius:9px;font-weight:700;color:var(--mut);font-size:13px}.tabs button.on{background:var(--card);color:var(--tx);box-shadow:var(--sh)}
+.ol{max-height:340px;overflow:auto}
+.oi{display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px dashed var(--bd);font-size:13px}
+.oi .st{font-size:11px;font-weight:800;border-radius:99px;padding:2px 8px;white-space:nowrap}
+.st.placed{background:#fee2e2;color:var(--rd)}.st.preparing{background:#fef3c7;color:#92400e}.st.ready{background:var(--ol);color:var(--od)}.st.on_the_way{background:#dbeafe;color:#1d4ed8}
+.oi .x{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.empty{text-align:center;color:var(--mut);padding:30px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(120px);background:#1b2433;color:#fff;padding:10px 18px;border-radius:12px;font-weight:700;transition:.3s;z-index:2000}
+.toast.on{transform:translateX(-50%)}
+.leaflet-container{font-family:inherit}
+</style>
+</head>
+<body>
+<div id="app"><div class="empty" style="padding-top:35vh">⏳ جاري التحميل…</div></div>
+<div class="toast" id="toast"></div>
+<script>
+"use strict";
+const SB_URL='https://pjkgytjvjrynbmzmbjte.supabase.co',SB_KEY='sb_publishable_GnDl8QAD5iy7TRVtYEF9Tg_9w2nL9_o';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const num=v=>{const n=Number(v);return isFinite(n)?n:0};
+const money=v=>{v=Math.round(num(v)*1000)/1000;return v.toLocaleString('en-US',{maximumFractionDigits:2})+' د.أ'};
+const int=v=>Math.round(num(v)).toLocaleString('en-US');
+function toast(m){const e=$('#toast');e.textContent=m;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2400)}
+/* ===== auth (shares the company panel's login) ===== */
+const AUTH_KEY='wasl_admin_auth';
+let session=JSON.parse(localStorage.getItem(AUTH_KEY)||'null');
+async function refresh(){
+  const r=await fetch(`${SB_URL}/auth/v1/token?grant_type=refresh_token`,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:session.refresh_token})});
+  const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error('auth');
+  session={access_token:j.access_token,refresh_token:j.refresh_token,expires_at:j.expires_at||Math.floor(Date.now()/1000)+(j.expires_in||3600)};localStorage.setItem(AUTH_KEY,JSON.stringify(session));
+}
+async function token(){if(!session)throw new Error('auth');if(session.expires_at*1000<Date.now()+60000)await refresh();return session.access_token}
+async function rpc(fn,args){
+  const tk=await token();
+  const r=await fetch(`${SB_URL}/rest/v1/rpc/${fn}`,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json',Authorization:'Bearer '+tk},body:JSON.stringify(args||{})});
+  const j=await r.json().catch(()=>null);
+  if(!r.ok){const m=(j&&j.message)||('HTTP '+r.status);throw new Error(m)}
+  return j;
+}
+function needLogin(){
+  $('#app').innerHTML=`<div class="empty" style="padding-top:28vh"><div style="font-size:44px">🔒</div><p>المحاكاة لمدراء الشركة بس.<br>سجّل دخول من لوحة الشركة أول، وبعدين ارجع لهون.</p><a class="btn" href="/admin">لوحة الشركة</a></div>`;
+}
+/* ===== state ===== */
+let S=null,R=null,MAP=null,DRV=new Map(),OL=null,busy=false,lastTick=0,loopT=null,repT=null,repTab='acc',startHour=11;
+const STC={idle:'#16a34a',to_rest:'#f59e0b',wait:'#ea580c',to_cust:'#2563eb'};
+const STN={idle:'متاح',to_rest:'رايح عالمطعم',wait:'بيستنى الأكل',to_cust:'رايح للزبون'};
+const OSN={placed:'جديد',preparing:'بيتحضّر',ready:'جاهز',on_the_way:'بالطريق'};
+const SCN={normal:'يوم عادي',friday:'ذروة الجمعة',winter:'يوم شتوي'};
+
+async function start(){
+  if(!session)return needLogin();
+  try{S=await rpc('sim_tick',{p_ms:0})}
+  catch(e){if(/not_admin|auth|JWT|401/.test(e.message))return needLogin();
+    if(/sim_not_ready|null/.test(e.message)||!S){try{S=await rpc('sim_reset',{p:{}})}catch(e2){$('#app').innerHTML=`<div class="empty">صار خطأ: ${esc(e2.message)}</div>`;return}}}
+  if(!S.started){S=await rpc('sim_reset',{p:{}})}
+  shell();await loadReport();loop();
+}
+function shell(){
+  $('#app').innerHTML=`
+  <div class="top">
+    <h1>🧪 محاكاة وصل — إربد<small>بيانات وهمية بالكامل · ما بتأثر على المحلات ولا الطلبات الحقيقية</small></h1>
+    <div class="clk" id="clk">--:--</div><span class="badge" id="run">متوقفة</span>
+    <a class="ib" href="/admin">↩ لوحة الشركة</a>
+  </div>
+  <div class="wrap">
+   <div class="box" style="margin-bottom:12px">
+    <div class="ctl">
+      <button class="btn big" id="play">▶️ تشغيل</button>
+      <div class="fld"><label>سرعة الوقت</label><div class="chips" id="spd">${[1,5,10,20,60].map(v=>`<button data-v="${v}">×${v}</button>`).join('')}</div></div>
+      <div class="fld"><label>السيناريو</label><div class="chips" id="scn">${Object.entries(SCN).map(([k,l])=>`<button data-v="${k}">${l}</button>`).join('')}</div></div>
+      <div class="fld"><label>عدد السائقين</label><input class="inp" id="nd" type="number" min="1" max="400"></div>
+      <div class="fld"><label>طلبات باليوم</label><input class="inp" id="dl" type="number" min="10" max="50000" step="100"></div>
+      <div class="fld"><label>رسوم التوصيل</label><input class="inp" id="fee" type="number" min="0" max="10" step="0.25" style="width:90px"></div>
+      <div class="fld"><label>حصة السائق %</label><input class="inp" id="pct" type="number" min="0" max="100" step="5" style="width:90px"></div>
+      <button class="btn gray" id="apply">حفظ التغييرات</button>
+      <span style="flex:1"></span>
+      <div class="fld"><label>ابدأ من الساعة</label><select id="hr" style="width:100px">${Array.from({length:24},(_,h)=>`<option value="${h}" ${h===startHour?'selected':''}>${String(h).padStart(2,'0')}:00</option>`).join('')}</select></div>
+      <button class="btn red" id="reset">🔄 ابدأ من جديد</button>
+    </div>
+   </div>
+   <div class="tiles" id="tiles" style="margin-bottom:12px"></div>
+   <div class="grid">
+    <div>
+      <div id="map"></div>
+      <div class="leg"><span><i style="background:${STC.idle}"></i>سائق متاح</span><span><i style="background:${STC.to_rest}"></i>رايح عالمطعم</span><span><i style="background:${STC.wait}"></i>بيستنى الأكل</span><span><i style="background:${STC.to_cust}"></i>رايح للزبون</span><span><i style="background:#fff;box-shadow:0 0 0 2px #dc2626"></i>مطعم عنده طلب</span><span><i style="background:#a855f7"></i>زبون بيستنى</span></div>
+      <div class="box" style="margin-top:12px"><h3>📈 الطلبات حسب الساعة <small>(الرقم فوق العمود = متوسط دقائق التوصيل)</small></h3><div class="bars" id="bars"></div><div class="hrs">${Array.from({length:24},(_,h)=>`<span>${h%3===0?h:''}</span>`).join('')}</div></div>
+    </div>
+    <div>
+      <div class="box" style="margin-bottom:12px"><h3>💡 قراءة النظام</h3><div class="alerts" id="alerts"></div></div>
+      <div class="box" style="margin-bottom:12px"><h3>🛵 الأسطول <small id="fl"></small></h3><div class="fleet" id="fleet"></div><div class="muted" id="fleetTxt"></div></div>
+      <div class="box" style="margin-bottom:12px"><h3>🧾 الطلبات النشطة <small id="oc"></small></h3><div class="ol" id="olist"></div></div>
+    </div>
+   </div>
+   <div class="box" style="margin-top:12px">
+    <div class="tabs" id="rtabs">${[['acc','💰 الحسابات'],['stores','🏪 المطاعم'],['areas','📍 المناطق'],['drivers','🛵 السائقين']].map(([k,l])=>`<button data-v="${k}">${l}</button>`).join('')}</div>
+    <div id="rep"><div class="empty">⏳</div></div>
+    <p class="muted" style="margin:10px 0 0">الحسابات من بداية المحاكاة. مواقع المطاعم تقريبية حسب الحي لحد ما نربط Google Maps.</p>
+   </div>
+  </div>`;
+  $('#play').onclick=()=>control({running:!S.running});
+  $('#spd').onclick=e=>{const b=e.target.closest('[data-v]');if(b)control({speed:+b.dataset.v})};
+  $('#scn').onclick=e=>{const b=e.target.closest('[data-v]');if(b)control({scenario:b.dataset.v})};
+  $('#apply').onclick=()=>control({n_drivers:+$('#nd').value,daily:+$('#dl').value,fee:+$('#fee').value,driver_pct:+$('#pct').value},'تم الحفظ');
+  $('#reset').onclick=async()=>{if(!confirm('تمسح كل بيانات المحاكاة وتبدأ يوم جديد؟'))return;startHour=+$('#hr').value;
+    busy=true;try{S=await rpc('sim_reset',{p:{n_drivers:+$('#nd').value,daily:+$('#dl').value,fee:+$('#fee').value,driver_pct:+$('#pct').value,hour:startHour}});DRV.forEach(m=>m.remove());DRV.clear();draw(true);await loadReport();toast('بدأنا من جديد')}catch(e){toast('خطأ: '+e.message)}busy=false};
+  $('#rtabs').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;repTab=b.dataset.v;drawReport()};
+  initMap();draw(true);
+}
+async function control(p,msg){
+  busy=true;try{S=await rpc('sim_control',{p});lastTick=performance.now();draw(true);if(msg)toast(msg)}catch(e){toast('خطأ: '+e.message)}busy=false;
+}
+function loop(){
+  clearInterval(loopT);lastTick=performance.now();
+  loopT=setInterval(async()=>{
+    if(busy||document.hidden||!S||!S.running){lastTick=performance.now();return}
+    busy=true;const now=performance.now(),ms=Math.min(10000,Math.round(now-lastTick));lastTick=now;
+    try{S=await rpc('sim_tick',{p_ms:ms});draw()}catch(e){toast('انقطع الاتصال… بنحاول')}
+    busy=false;
+  },2000);
+  clearInterval(repT);repT=setInterval(()=>{if(S&&S.running&&!document.hidden)loadReport()},10000);
+}
+async function loadReport(){try{R=await rpc('sim_report');drawReport()}catch(e){}}
+/* ===== drawing ===== */
+const hm=ms=>new Date(ms).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Amman'});
+function draw(full){
+  if(!S)return;const k=S.kpi,f=S.fleet;
+  const days=Math.floor((S.clock-S.started)/864e5);
+  $('#clk').innerHTML=`${hm(S.clock)}<small>${days?'اليوم '+(days+1):''}</small>`;
+  $('#run').textContent=S.running?`شغالة ×${S.speed}`:'متوقفة';$('#run').className='badge'+(S.running?' on':'');
+  $('#play').textContent=S.running?'⏸ إيقاف':'▶️ تشغيل';$('#play').className='btn big '+(S.running?'gray':'green');
+  document.querySelectorAll('#spd button').forEach(b=>b.classList.toggle('on',+b.dataset.v===S.speed));
+  document.querySelectorAll('#scn button').forEach(b=>b.classList.toggle('on',b.dataset.v===S.scenario));
+  if(full||document.activeElement?.tagName!=='INPUT'){
+    if(document.activeElement?.id!=='nd')$('#nd').value=S.n_drivers;if(document.activeElement?.id!=='dl')$('#dl').value=S.daily;
+    if(document.activeElement?.id!=='fee')$('#fee').value=num(S.fee);if(document.activeElement?.id!=='pct')$('#pct').value=num(S.driver_pct)}
+  const busyN=f.to_rest+f.wait+f.to_cust,util=f.online?Math.round(100*busyN/f.online):0;
+  const lateP=k.delivered?Math.round(100*k.late/k.delivered):0;
+  const T=[
+    [int(k.orders),'طلبات اليوم'],[int(k.delivered),'تم توصيلها','good'],[int(k.active),'نشطة هسه'],
+    [`${int(k.cancelled)}<small style="font-size:12px"> (رفض ${k.rejected} · زبون ${k.gave_up})</small>`,'ملغية',k.gave_up>0?'bad':''],
+    [k.avg_min!=null?k.avg_min+' د':'—','متوسط وقت التوصيل',k.avg_min>40?'bad':k.avg_min>32?'warn':'good'],
+    [k.p90_min!=null?k.p90_min+' د':'—','90% من الطلبات خلال'],
+    [lateP+'%','متأخرة (+45 د)',lateP>10?'bad':lateP>3?'warn':''],
+    [int(k.no_driver),'أكل جاهز بلا سائق',k.no_driver>5?'bad':k.no_driver>0?'warn':''],
+    [k.wait_driver!=null?k.wait_driver+' د':'—','الأكل بيستنى السائق'],
+    [util+'%','نسبة انشغال السائقين',util>85?'bad':util<35?'warn':'good'],
+    [money(k.sales),'مبيعات المطاعم'],[money(k.income),'دخل الشركة اليوم','good']];
+  $('#tiles').innerHTML=T.map(([v,l,c])=>`<div class="tile ${c||''}"><b>${v}</b><small>${l}</small></div>`).join('');
+  // fleet bar
+  $('#fl').textContent=`${f.online} متصل من ${f.total}`;
+  const seg=[['idle',f.idle],['to_rest',f.to_rest],['wait',f.wait],['to_cust',f.to_cust]];
+  $('#fleet').innerHTML=seg.map(([s,n])=>`<div title="${STN[s]}: ${n}" style="width:${f.online?100*n/f.online:0}%;background:${STC[s]}"></div>`).join('');
+  $('#fleetTxt').innerHTML=seg.map(([s,n])=>`<span style="color:${STC[s]};font-weight:800">●</span> ${STN[s]} ${n}`).join(' &nbsp; ');
+  // hourly
+  const H=Array(24).fill(null);S.hourly.forEach(([h,c,m])=>H[h]={c,m});const mx=Math.max(1,...H.map(x=>x?x.c:0));const nowH=+hm(S.clock).slice(0,2);
+  $('#bars').innerHTML=H.map((x,h)=>`<div class="${h===nowH?'now':''}" style="height:${x?Math.max(2,100*x.c/mx):0}%" title="${h}:00 — ${x?x.c+' طلب':'0'}${x&&x.m!=null?' · '+x.m+' د':''}">${x&&x.m!=null?`<span>${x.m}</span>`:''}</div>`).join('');
+  // alerts
+  const A=[];
+  if(k.no_driver>5)A.push(['bad',`⚠️ في <b>${k.no_driver}</b> طلب أكله جاهز وما إله سائق. محتاج سائقين أكثر بهالساعة.`]);
+  if(k.gave_up>0)A.push(['bad',`😞 <b>${k.gave_up}</b> زبون ألغى لأنه ما لقى سائق خلال 40 دقيقة.`]);
+  if(util>85)A.push(['warn',`🔥 السائقين مضغوطين (${util}% مشغولين). أي زيادة بالطلبات رح تأخر التوصيل.`]);
+  else if(util<35&&f.online>10&&k.orders>20)A.push(['warn',`💤 ${100-util}% من السائقين فاضيين. ممكن تقلل السائقين بهالوقت وتوفر.`]);
+  if(k.avg_min&&k.avg_min<=32&&lateP<=3&&k.no_driver===0)A.push(['good',`✅ الوضع ممتاز: متوسط التوصيل ${k.avg_min} دقيقة، والتأخير ${lateP}%.`]);
+  if(k.wait_food>8)A.push(['info',`⏱️ السائق بيستنى الأكل بالمطعم ${k.wait_food} دقيقة بالمتوسط.`]);
+  const perDrv=f.online?(k.delivered/Math.max(1,f.total)).toFixed(1):0;
+  A.push(['info',`📦 كل سائق وصّل بالمتوسط <b>${perDrv}</b> طلب اليوم، وطلع معه حوالي <b>${money(perDrv*num(S.fee)*num(S.driver_pct)/100)}</b>.`]);
+  $('#alerts').innerHTML=A.map(([c,t])=>`<div class="a-${c}">${t}</div>`).join('');
+  // orders list
+  $('#oc').textContent=S.orders.length;
+  const ol=S.orders.slice().reverse().slice(0,60);
+  $('#olist').innerHTML=ol.length?ol.map(o=>`<div class="oi"><span class="st ${o[1]}">${OSN[o[1]]||o[1]}</span><span class="x"><b>${esc(o[8])}</b> ← ${esc(o[9])}</span><span class="muted">${o[7]} د</span></div>`).join(''):'<div class="empty">ما في طلبات نشطة</div>';
+  drawMap(full);
+}
+function initMap(){
+  loadLeaflet().then(()=>{
+    MAP=L.map('map',{preferCanvas:true,zoomControl:true}).setView([32.545,35.857],13);
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{subdomains:'abcd',maxZoom:19,attribution:'© OpenStreetMap © CARTO'}).addTo(MAP);
+    MAP.attributionControl.setPrefix('');OL=L.layerGroup().addTo(MAP);drawMap(true);
+  }).catch(()=>{$('#map').innerHTML='<div class="empty">تعذّر تحميل الخريطة</div>'});
+}
+function drawMap(){
+  if(!MAP||!S)return;
+  const seen=new Set();
+  S.drivers.forEach(([id,la,lo,st])=>{seen.add(id);let m=DRV.get(id);
+    if(!m){m=L.circleMarker([la,lo],{radius:5.5,weight:1.5,color:'#fff',fillOpacity:1,fillColor:STC[st]}).addTo(MAP);DRV.set(id,m)}
+    else{m.setLatLng([la,lo]);m.setStyle({fillColor:STC[st]})}
+    m.bindTooltip(`سائق ${id} · ${STN[st]}`)});
+  DRV.forEach((m,id)=>{if(!seen.has(id)){m.remove();DRV.delete(id)}});
+  OL.clearLayers();
+  const rs=new Map();
+  S.orders.forEach(o=>{const k=o[2]+','+o[3];rs.set(k,(rs.get(k)||{n:o[8],c:0,ll:[o[2],o[3]]}));rs.get(k).c++;
+    if(o[1]!=='on_the_way')L.circleMarker([o[4],o[5]],{radius:3.5,weight:0,fillColor:'#a855f7',fillOpacity:.8}).bindTooltip(`زبون · ${esc(o[9])} · ${o[7]} د`).addTo(OL)});
+  rs.forEach(r=>L.circleMarker(r.ll,{radius:4+Math.min(6,r.c),weight:2.5,color:'#dc2626',fillColor:'#fff',fillOpacity:1}).bindTooltip(`${esc(r.n)} · ${r.c} طلب`).addTo(OL));
+}
+function drawReport(){
+  document.querySelectorAll('#rtabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===repTab));
+  if(!R){$('#rep').innerHTML='<div class="empty">⏳</div>';return}
+  const t=R.total;let h='';
+  if(repTab==='acc'){
+    const cash=R.drivers.reduce((a,d)=>a+num(d.cash),0);
+    h=`<div class="tiles" style="margin-bottom:10px">
+      <div class="tile"><b>${int(t.delivered)}</b><small>طلب تم توصيله</small></div>
+      <div class="tile"><b>${money(t.collected)}</b><small>حصّله السائقين من الزبائن</small></div>
+      <div class="tile good"><b>${money(t.income)}</b><small>دخل الشركة الصافي</small></div>
+      <div class="tile"><b>${t.delivered?money(t.income/t.delivered):'—'}</b><small>ربح الشركة لكل طلب</small></div></div>
+     <div class="lrow"><span>مبيعات المطاعم</span><b>${money(t.sales)}</b></div>
+     <div class="lrow"><span>− عمولة الشركة من المطاعم</span><b>${money(t.commission)}</b></div>
+     <div class="lrow"><span>= مستحق للمطاعم (بندفعه أسبوعياً)</span><b>${money(t.store_net)}</b></div>
+     <div class="lrow"><span>رسوم التوصيل</span><b>${money(t.delivery)}</b></div>
+     <div class="lrow"><span>− حصة السائقين (${num(S.driver_pct)}%)</span><b>${money(t.driver_pay)}</b></div>
+     <div class="lrow"><span>رسوم الخدمة</span><b>${money(t.service)}</b></div>
+     <div class="lrow" style="font-size:15px"><span><b>دخل الشركة = عمولة + خدمة + (توصيل − حصة السائق)</b></span><b style="color:var(--gr)">${money(t.income)}</b></div>
+     <div class="lrow"><span>💵 كاش مع السائقين لازم يسلّموه</span><b>${money(cash)}</b></div>`;
+  }else if(repTab==='stores'){
+    h=R.stores.length?`<table><tr><th>المطعم</th><th>المنطقة</th><th>طلبات</th><th>مبيعات</th><th>عمولة</th><th>مستحق له</th><th>تحضير</th></tr>${R.stores.map(s=>`<tr><td>${esc(s.n)}</td><td>${esc(s.a)}</td><td>${s.orders}</td><td>${money(s.sales)}</td><td>${money(s.comm)}</td><td><b>${money(s.owed)}</b></td><td>${s.prep??'—'} د</td></tr>`).join('')}</table>`:'<div class="empty">لسا ما في طلبات</div>';
+  }else if(repTab==='areas'){
+    h=R.areas.length?`<table><tr><th>المنطقة</th><th>طلبات</th><th>متوسط التوصيل</th><th>ألغوا (ما في سائق)</th></tr>${R.areas.map(a=>`<tr><td>${esc(a.n)}</td><td>${a.orders}</td><td>${a.avg_min??'—'} د</td><td style="color:${a.gave_up?'var(--rd)':''}">${a.gave_up}</td></tr>`).join('')}</table>`:'<div class="empty">لسا ما في طلبات</div>';
+  }else{
+    const d=R.drivers,avg=d.length?d.reduce((a,x)=>a+x.delivered,0)/d.length:0,au=d.length?Math.round(d.reduce((a,x)=>a+num(x.util),0)/d.length):0;
+    const row=x=>`<tr><td>${x.id}</td><td>${esc(x.n)}</td><td>${x.delivered}</td><td>${money(x.earn)}</td><td>${money(x.cash)}</td><td>${x.km} كم</td><td>${x.hours} س</td><td>${x.util}%</td></tr>`;
+    h=d.length?`<p class="muted" style="margin:0 0 8px">متوسط ${avg.toFixed(1)} طلب لكل سائق · متوسط الانشغال ${au}%</p>
+      <table><tr><th>#</th><th>السائق</th><th>طلبات</th><th>دخله</th><th>كاش معه</th><th>مسافة</th><th>ساعات</th><th>انشغال</th></tr>
+      <tr><td colspan="8" class="muted">🥇 الأكثر شغل</td></tr>${d.slice(0,8).map(row).join('')}
+      ${d.length>16?`<tr><td colspan="8" class="muted">🐢 الأقل شغل</td></tr>${d.slice(-8).map(row).join('')}`:d.slice(8).map(row).join('')}</table>`:'<div class="empty">لسا ما في بيانات</div>';
+  }
+  $('#rep').innerHTML=h;
+}
+let LP=null;
+function loadLeaflet(){if(window.L&&L.map)return Promise.resolve();if(LP)return LP;
+  LP=new Promise((res,rej)=>{const c=document.createElement('link');c.rel='stylesheet';c.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';document.head.appendChild(c);
+    const s=document.createElement('script');s.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';s.onload=()=>res();s.onerror=()=>{LP=null;rej()};document.head.appendChild(s)});return LP}
+document.addEventListener('visibilitychange',()=>{lastTick=performance.now()});
+start();
+</script>
+</body>
+</html>
