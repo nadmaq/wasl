@@ -107,9 +107,15 @@ function needLogin(){
   $('#app').innerHTML=`<div class="empty" style="padding-top:28vh"><div style="font-size:44px">🔒</div><p>المحاكاة لمدراء الشركة بس.<br>سجّل دخول من لوحة الشركة أول، وبعدين ارجع لهون.</p><a class="btn" href="/admin">لوحة الشركة</a></div>`;
 }
 /* ===== state ===== */
-let RL=null,RN=-1,RLL=null,S=null,R=null,MAP=null,DRV=new Map(),OL=null,busy=false,lastTick=0,loopT=null,repT=null,repTab='acc',startHour=11;
+let RH=-1,RL=null,RN=-1,RLL=null,S=null,R=null,MAP=null,DRV=new Map(),OL=null,busy=false,lastTick=0,loopT=null,repT=null,repTab='acc',startHour=11;
 const STC={idle:'#16a34a',to_rest:'#f59e0b',wait:'#ea580c',to_cust:'#2563eb'};
 const STN={idle:'متاح',to_rest:'رايح عالمطعم',wait:'بيستنى الأكل',to_cust:'رايح للزبون'};
+// restaurant types and the hours they take orders (same curves as the server: sim._curve)
+const KND={bf:{n:'فطور',i:'🍳',c:'#d97706',cv:[0,0,0,0,0,0,.15,.75,1,1,.8,.45,.2,.05,0,0,0,0,0,0,0,0,0,0]},
+  cafe:{n:'كافيهات وحلويات',i:'☕',c:'#a16207',cv:[.25,.08,0,0,0,0,0,.05,.15,.4,.6,.65,.65,.7,.7,.65,.65,.75,.9,1,1,.9,.7,.45]},
+  main:{n:'وجبات',i:'🍔',c:'#475569',cv:[.4,.2,.05,0,0,0,0,0,0,0,0,.6,.95,1.25,1.3,1,.85,.85,1.05,1.35,1.55,1.5,1.2,.7]}};
+const kOpen=(k,h)=>!!(KND[k]&&KND[k].cv[h]>0);
+const kHours=k=>{const cv=KND[k].cv;let a=cv.findIndex((v,h)=>v>0&&!cv[(h+23)%24]);let b=cv.findIndex((v,h)=>v>0&&!cv[(h+1)%24]);return `${a}:00–${(b+1)%24}:00`};
 const OSN={placed:'جديد',preparing:'بيتحضّر',ready:'جاهز',on_the_way:'بالطريق'};
 const SCN={normal:'يوم عادي',friday:'ذروة الجمعة',winter:'يوم شتوي'};
 
@@ -132,10 +138,11 @@ function shell(){
    <div class="box" style="margin-bottom:12px">
     <div class="ctl">
       <button class="btn big" id="play">▶️ تشغيل</button>
-      <div class="fld"><label>سرعة الوقت</label><div class="chips" id="spd">${[1,5,10,20,60].map(v=>`<button data-v="${v}">×${v}</button>`).join('')}</div></div>
+      <div class="fld"><label>سرعة الوقت</label><div class="chips" id="spd">${[1,5,10,20,60,100,200].map(v=>`<button data-v="${v}">×${v}</button>`).join('')}</div></div>
       <div class="fld"><label>السيناريو</label><div class="chips" id="scn">${Object.entries(SCN).map(([k,l])=>`<button data-v="${k}">${l}</button>`).join('')}</div></div>
       <div class="fld"><label>مطاعم شغالة <span id="nrT" style="font-weight:500"></span></label><div style="display:flex;gap:5px;align-items:center"><input class="inp" id="nr" type="number" min="1" max="2000" style="width:90px"><div class="chips" id="nrc">${[25,50,100,300].map(v=>`<button data-v="${v}">${v}</button>`).join('')}<button data-v="all">الكل</button></div></div></div>
-      <div class="fld"><label>عدد السائقين</label><input class="inp" id="nd" type="number" min="1" max="400"></div>
+      <div class="fld"><label id="ndL">عدد السائقين</label><input class="inp" id="nd" type="number" min="1" max="400"></div>
+      <div class="fld"><label>تشغيل السواقين</label><div class="chips" id="aut"><button data-v="1">🤖 تلقائي حسب الضغط</button><button data-v="0">يدوي</button></div></div>
       <div class="fld"><label>طلبات باليوم</label><input class="inp" id="dl" type="number" min="10" max="50000" step="100"></div>
       <div class="fld"><label>رسوم التوصيل</label><input class="inp" id="fee" type="number" min="0" max="10" step="0.25" style="width:90px"></div>
       <div class="fld"><label>حصة السائق %</label><input class="inp" id="pct" type="number" min="0" max="100" step="5" style="width:90px"></div>
@@ -152,8 +159,8 @@ function shell(){
    <div class="grid">
     <div>
       <div id="map"></div>
-      <div class="leg"><span><i style="background:${STC.idle}"></i>سائق متاح</span><span><i style="background:${STC.to_rest}"></i>رايح عالمطعم</span><span><i style="background:${STC.wait}"></i>بيستنى الأكل</span><span><i style="background:${STC.to_cust}"></i>رايح للزبون</span><span><i style="background:#fff;box-shadow:0 0 0 2px #dc2626"></i>مطعم عنده طلب</span><span><i style="background:#a855f7"></i>زبون بيستنى</span><span><i style="background:#94a3b8"></i>مطعم شغال</span><span><i style="background:#2563eb;box-shadow:0 0 0 2px #111827"></i>سائق معه طلبين</span></div>
-      <div class="box" style="margin-top:12px"><h3>📈 الطلبات حسب الساعة <small>(الرقم فوق العمود = متوسط دقائق التوصيل)</small></h3><div class="bars" id="bars"></div><div class="hrs">${Array.from({length:24},(_,h)=>`<span>${h%3===0?h:''}</span>`).join('')}</div></div>
+      <div class="leg"><span><i style="background:${STC.idle}"></i>سائق متاح</span><span><i style="background:${STC.to_rest}"></i>رايح عالمطعم</span><span><i style="background:${STC.wait}"></i>بيستنى الأكل</span><span><i style="background:${STC.to_cust}"></i>رايح للزبون</span><span><i style="background:#fff;box-shadow:0 0 0 2px #dc2626"></i>مطعم عنده طلب</span><span><i style="background:#a855f7"></i>زبون بيستنى</span><span><i style="background:${KND.bf.c}"></i>مطعم فطور</span><span><i style="background:${KND.cafe.c}"></i>كافيه/حلويات</span><span><i style="background:${KND.main.c}"></i>مطعم وجبات</span><span><i style="background:#cbd5e1"></i>باهت = مسكّر هسه</span><span><i style="background:#2563eb;box-shadow:0 0 0 2px #111827"></i>سائق معه طلبين</span></div>
+      <div class="box" style="margin-top:12px"><h3>📈 الطلبات حسب الساعة <small>(الرقم فوق العمود = متوسط دقائق التوصيل · الأخضر تحت = سواقين متصلين)</small></h3><div class="bars" id="bars"></div><div class="hrs" id="fh" style="color:var(--gr);font-weight:700"></div><div class="hrs">${Array.from({length:24},(_,h)=>`<span>${h%3===0?h:''}</span>`).join('')}</div></div>
     </div>
     <div>
       <div class="box" style="margin-bottom:12px"><h3>💡 قراءة النظام</h3><div class="alerts" id="alerts"></div></div>
@@ -171,6 +178,7 @@ function shell(){
   $('#spd').onclick=e=>{const b=e.target.closest('[data-v]');if(b)control({speed:+b.dataset.v})};
   $('#scn').onclick=e=>{const b=e.target.closest('[data-v]');if(b)control({scenario:b.dataset.v})};
   $('#dsp').onclick=e=>{const b=e.target.closest('[data-v]');if(b)control({dispatch:b.dataset.v},b.dataset.v==='fair'?'التوزيع صار عادل':'التوزيع للأقرب')};
+  $('#aut').onclick=e=>{const b=e.target.closest('[data-v]');if(b)control({auto_fleet:b.dataset.v==='1'},b.dataset.v==='1'?'النظام صار يشغّل السواقين حسب الضغط':'السواقين صاروا يدوي')};
   $('#bat').onclick=e=>{const b=e.target.closest('[data-v]');if(b)control({batch:b.dataset.v==='1'},b.dataset.v==='1'?'تجميع الطلبات مفعّل':'تجميع الطلبات موقّف')};
   $('#cls').onclick=e=>{const b=e.target.closest('[data-v]');if(b){RN=-1;control({cluster:b.dataset.v==='1'},b.dataset.v==='1'?'المطاعم صارت متجمعة':'المطاعم رجعت لأحيائها')}};
   $('#nrc').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;$('#nr').value=b.dataset.v==='all'?S.rest_total:b.dataset.v;control({n_rest:+$('#nr').value},'صار في '+$('#nr').value+' مطعم شغال')};
@@ -204,6 +212,8 @@ function draw(full){
   $('#play').textContent=S.running?'⏸ إيقاف':'▶️ تشغيل';$('#play').className='btn big '+(S.running?'gray':'green');
   document.querySelectorAll('#spd button').forEach(b=>b.classList.toggle('on',+b.dataset.v===S.speed));
   document.querySelectorAll('#dsp button').forEach(b=>b.classList.toggle('on',b.dataset.v===S.dispatch));
+  document.querySelectorAll('#aut button').forEach(b=>b.classList.toggle('on',(b.dataset.v==='1')===!!S.auto_fleet));
+  $('#ndL').textContent=S.auto_fleet?'أقصى عدد سواقين':'عدد السائقين';
   document.querySelectorAll('#bat button').forEach(b=>b.classList.toggle('on',(b.dataset.v==='1')===!!S.batch));
   document.querySelectorAll('#cls button').forEach(b=>b.classList.toggle('on',(b.dataset.v==='1')===!!S.cluster));
   document.querySelectorAll('#scn button').forEach(b=>b.classList.toggle('on',b.dataset.v===S.scenario));
@@ -212,6 +222,7 @@ function draw(full){
     document.querySelectorAll('#nrc button').forEach(b=>b.classList.toggle('on',b.dataset.v==='all'?S.n_rest>=S.rest_total:+b.dataset.v===S.n_rest));
     if(document.activeElement?.id!=='nd')$('#nd').value=S.n_drivers;if(document.activeElement?.id!=='dl')$('#dl').value=S.daily;
     if(document.activeElement?.id!=='fee')$('#fee').value=num(S.fee);if(document.activeElement?.id!=='pct')$('#pct').value=num(S.driver_pct)}
+  const nowH0=+hm(S.clock).slice(0,2),KN=S.kinds||{};const openN=Object.keys(KND).reduce((a,k)=>a+(kOpen(k,nowH0)?(KN[k]||0):0),0);
   const busyN=f.to_rest+f.wait+f.to_cust,util=f.online?Math.round(100*busyN/f.online):0;
   const lateP=k.delivered?Math.round(100*k.late/k.delivered):0;
   const T=[
@@ -225,7 +236,9 @@ function draw(full){
     [util+'%','نسبة انشغال السائقين',util>85?'bad':util<35?'warn':'good'],
     [`${int(k.batched)}<small style="font-size:12px"> (${k.delivered?Math.round(100*k.batched/k.delivered):0}%)</small>`,'طلبات انوصلت مجمّعة'],
     [f.d_min!=null?`${f.d_min} – ${f.d_max}`:'—','أقل وأكثر سائق (طلبات)'],
-    [int(S.n_rest),'مطاعم شغالة'],[S.n_rest?(k.orders/S.n_rest).toFixed(1):'—','طلبات لكل مطعم اليوم'],
+    [`${openN}<small style="font-size:12px"> من ${int(S.n_rest)}</small>`,'مطاعم مفتوحة هسه'],
+    [`${f.online}<small style="font-size:12px"> من ${f.total}</small>`,S.auto_fleet?'سواقين شغّلهم النظام هسه':'سواقين متصلين'],
+    [num(f.hours).toFixed(0),'ساعات شغل السواقين اليوم'],[num(f.hours)?(k.delivered/num(f.hours)).toFixed(1):'—','طلب لكل ساعة سائق',num(f.hours)&&k.delivered/num(f.hours)<1?'warn':''],
     [money(k.sales),'مبيعات المطاعم'],[money(k.income),'دخل الشركة اليوم','good']];
   $('#tiles').innerHTML=T.map(([v,l,c])=>`<div class="tile ${c||''}"><b>${v}</b><small>${l}</small></div>`).join('');
   // fleet bar
@@ -236,6 +249,7 @@ function draw(full){
   // hourly
   const H=Array(24).fill(null);S.hourly.forEach(([h,c,m])=>H[h]={c,m});const mx=Math.max(1,...H.map(x=>x?x.c:0));const nowH=+hm(S.clock).slice(0,2);
   $('#bars').innerHTML=H.map((x,h)=>`<div class="${h===nowH?'now':''}" style="height:${x?Math.max(2,100*x.c/mx):0}%" title="${h}:00 — ${x?x.c+' طلب':'0'}${x&&x.m!=null?' · '+x.m+' د':''}">${x&&x.m!=null?`<span>${x.m}</span>`:''}</div>`).join('');
+  const FH=S.fleet_hr||{};$('#fh').innerHTML=Array.from({length:24},(_,h)=>`<span title="أعلى عدد سواقين متصلين الساعة ${h}:00">${FH[h]!=null?FH[h]:''}</span>`).join('');
   // alerts
   const A=[];
   if(k.no_driver>5)A.push(['bad',`⚠️ في <b>${k.no_driver}</b> طلب أكله جاهز وما إله سائق. محتاج سائقين أكثر بهالساعة.`]);
@@ -244,11 +258,13 @@ function draw(full){
   else if(util<35&&f.online>10&&k.orders>20)A.push(['warn',`💤 ${100-util}% من السائقين فاضيين. ممكن تقلل السائقين بهالوقت وتوفر.`]);
   if(k.avg_min&&k.avg_min<=32&&lateP<=3&&k.no_driver===0)A.push(['good',`✅ الوضع ممتاز: متوسط التوصيل ${k.avg_min} دقيقة، والتأخير ${lateP}%.`]);
   if(k.wait_food>8)A.push(['info',`⏱️ السائق بيستنى الأكل بالمطعم ${k.wait_food} دقيقة بالمتوسط.`]);
+  A.push(['info',Object.keys(KND).filter(k=>KN[k]).map(k=>`${KND[k].i} ${KND[k].n}: <b>${KN[k]}</b> (${kHours(k)}) ${kOpen(k,nowH0)?'<span style="color:var(--gr)">مفتوح</span>':'<span style="color:var(--mut)">مسكّر</span>'}`).join('<br>')]);
+  if(S.auto_fleet)A.push(['info',`🤖 النظام شغّال <b>${f.online}</b> سائق من ${f.total} حسب الضغط: بيشغّل سواقين قبل الذروة وبيطفي الفاضيين لما يخف الشغل. أعلى عدد اليوم <b>${Math.max(0,...Object.values(S.fleet_hr||{}))}</b>.`]);
   if(S.n_rest<S.rest_total)A.push(['info',`🏪 شغال <b>${S.n_rest}</b> مطعم من ${S.rest_total}. نفس عدد الطلبات بيتوزع عليهم، فكل مطعم عليه حوالي <b>${(k.orders/Math.max(1,S.n_rest)).toFixed(1)}</b> طلب اليوم.`]);
   if(S.batch&&k.delivered>20)A.push(['info',`🧺 <b>${k.batched}</b> طلب (${Math.round(100*k.batched/k.delivered)}%) انوصل مع طلب ثاني بنفس الرحلة، من نفس المطعم أو مطعم جنبه لزبائن بنفس الحارة.`]);
   if(f.d_min!=null&&f.d_max-f.d_min>12)A.push(['warn',`⚖️ فرق الشغل بين السائقين كبير: أقل واحد ${f.d_min} طلب وأكثر واحد ${f.d_max}.`]);
-  const perDrv=f.online?(k.delivered/Math.max(1,f.total)).toFixed(1):0;
-  A.push(['info',`📦 كل سائق وصّل بالمتوسط <b>${perDrv}</b> طلب اليوم، وطلع معه حوالي <b>${money(perDrv*num(S.fee)*num(S.driver_pct)/100)}</b>.`]);
+  const perDrv=S.auto_fleet&&f.d_avg!=null?num(f.d_avg).toFixed(1):f.online?(k.delivered/Math.max(1,f.total)).toFixed(1):0;
+  A.push(['info',`📦 كل سائق وصّل بالمتوسط <b>${perDrv}</b> طلب اليوم، وطلع معه حوالي <b>${money(perDrv*num(S.fee)*num(S.driver_pct)/100)}</b>.${num(f.hours)?` ساعة السائق طلّعت حوالي <b>${money(k.delivered*num(S.fee)*num(S.driver_pct)/100/num(f.hours))}</b>.`:''}`]);
   $('#alerts').innerHTML=A.map(([c,t])=>`<div class="a-${c}">${t}</div>`).join('');
   // orders list
   $('#oc').textContent=S.orders.length;
@@ -264,9 +280,9 @@ function initMap(){
   }).catch(()=>{$('#map').innerHTML='<div class="empty">تعذّر تحميل الخريطة</div>'});
 }
 async function drawRests(){
-  if(!MAP||!S||RN===S.n_rest)return;RN=S.n_rest;
-  try{RL=await rpc('sim_rests')}catch(e){RN=-1;return}
-  RLL.clearLayers();RL.forEach(([la,lo,n,a])=>L.circleMarker([la,lo],{radius:2.5,weight:0,fillColor:'#475569',fillOpacity:.45}).bindTooltip(`${esc(n)} · ${esc(a)}`).addTo(RLL));
+  if(!MAP||!S)return;const hh=+hm(S.clock).slice(0,2);if(RN===S.n_rest&&RH===hh)return;
+  if(RN!==S.n_rest){RN=S.n_rest;try{RL=await rpc('sim_rests')}catch(e){RN=-1;return}}RH=hh;
+  if(!RL)return;RLL.clearLayers();RL.forEach(([la,lo,n,a,k])=>{if(!KND[k])return;const op=kOpen(k,hh);L.circleMarker([la,lo],{radius:op?3.5:2.5,weight:0,fillColor:KND[k].c,fillOpacity:op?.8:.18}).bindTooltip(`${KND[k].i} ${esc(n)} · ${esc(a)}${op?'':' · مسكّر هسه'}`).addTo(RLL)});
 }
 function drawMap(){
   if(!MAP||!S)return;drawRests();
